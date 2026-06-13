@@ -16,13 +16,16 @@ module MaquinaNewsletters
       test "POST /newsletters/:newsletter_id/schedule sets scheduled_at and batch_size" do
         n = ::MaquinaNewsletters::Newsletter.create!(subject: "X", body: "<h1>Y</h1>")
         n.approve!  # can only schedule from approved
-        scheduled_at = 1.day.from_now
+        scheduled = 1.day.from_now
         post "/backstage/newsletters/newsletters/#{n.id}/schedule", headers: @auth_headers,
-             params: { newsletter: { scheduled_at: scheduled_at.iso8601, batch_size: 50 } }
+             params: { newsletter: { scheduled_on: scheduled.to_date.iso8601,
+                                     scheduled_time: scheduled.strftime("%H:%M"),
+                                     batch_size: 50 } }
         assert_response :redirect
         n.reload
         assert n.scheduled?
         assert_equal 50, n.batch_size
+        assert_equal scheduled.strftime("%Y-%m-%d %H:%M"), n.scheduled_at.strftime("%Y-%m-%d %H:%M")
       end
 
       test "DELETE /newsletters/:newsletter_id/schedule returns to approved" do

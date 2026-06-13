@@ -65,7 +65,7 @@ module MaquinaNewsletters
     end
 
     def newsletter_params
-      params.expect(newsletter: [:subject, :body, :scheduled_at, :batch_size])
+      params.expect(newsletter: [:subject, :body, :scheduled_on, :scheduled_time, :batch_size])
     end
   end
 end

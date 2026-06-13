@@ -8,6 +8,15 @@ module MaquinaNewsletters
 
     has_rich_text :body
 
+    # --- Schedule form fields -------------------------------------------------
+    # The UI schedules with a maquina_components date_picker (date only) plus a
+    # time dropdown. They post as scheduled_on (yyyy-mm-dd) and scheduled_time
+    # (HH:MM) and are composed into the scheduled_at datetime before validation,
+    # so the order the two params are assigned doesn't matter. The getters fall
+    # back to the stored scheduled_at so the form pre-populates on edit.
+    attr_writer :scheduled_on, :scheduled_time
+    before_validation :compose_scheduled_at
+
     validates :subject, presence: true, length: { maximum: 254 }
     validates :status,  inclusion: { in: STATUSES }
     validates :batch_size, numericality: { greater_than_or_equal_to: 0 }
@@ -37,6 +46,27 @@ module MaquinaNewsletters
     def start_sending!; update!(status: "sending"); end
     def mark_sent!;     update!(status: "sent", sent_at: Time.current); end
     def mark_failed!;   update!(status: "failed"); end
+
+    def scheduled_on
+      return @scheduled_on if defined?(@scheduled_on)
+      scheduled_at&.to_date&.iso8601
+    end
+
+    def scheduled_time
+      return @scheduled_time if defined?(@scheduled_time)
+      scheduled_at&.strftime("%H:%M")
+    end
+
+    # Combine a "yyyy-mm-dd" date string and an "HH:MM" time string into a Time
+    # in the app zone. Returns nil when no date is given. Used by the schedule
+    # action (which gets the two parts straight from the form) and by
+    # compose_scheduled_at (the create/edit path).
+    def self.compose_datetime(date, time)
+      date = date.to_s.strip
+      return nil if date.empty?
+
+      Time.zone.parse("#{date} #{time.to_s.strip.presence || '00:00'}")
+    end
 
     # Enqueues the first batch of this newsletter's send. A single path serves
     # both immediate sends and future-scheduled sends, and both batch_size 0 and
@@ -75,6 +105,20 @@ module MaquinaNewsletters
       excluded = MaquinaNewsletters::ExcludedEmail.pluck(:email)
 
       (pool.compact.map(&:downcase) - excluded.map(&:downcase)).uniq.sort
+    end
+
+    private
+
+    # Composes scheduled_at from the virtual scheduled_on/scheduled_time form
+    # fields. Runs only when at least one was assigned (i.e. a form was
+    # submitted), so status-only transitions that touch scheduled_at directly
+    # (schedule!/unschedule!/back_to_draft!) are left untouched.
+    def compose_scheduled_at
+      return unless defined?(@scheduled_on) || defined?(@scheduled_time)
+
+      date = defined?(@scheduled_on) ? @scheduled_on : scheduled_at&.to_date&.iso8601
+      time = defined?(@scheduled_time) ? @scheduled_time : scheduled_at&.strftime("%H:%M")
+      self.scheduled_at = self.class.compose_datetime(date, time)
     end
   end
 end

@@ -27,10 +27,18 @@
     <% end %>
   </div>
 
-  <div class="grid grid-cols-2 gap-4">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
     <div data-form-part="group">
-      <%= f.label :scheduled_at, data: { component: "label" } %>
-      <%= f.datetime_local_field :scheduled_at, data: { component: "input" } %>
+      <%= f.label :scheduled_on, "Scheduled date & time (optional)", data: { component: "label" } %>
+      <div class="flex flex-wrap items-center gap-2">
+        <%= render "components/date_picker",
+              selected: newsletter.scheduled_at,
+              input_name: "newsletter[scheduled_on]",
+              placeholder: "Pick a date" %>
+        <%= f.select :scheduled_time,
+              options_for_select(newsletter_time_options, newsletter.scheduled_time || "08:00"),
+              {}, data: { component: "select" } %>
+      </div>
       <% if newsletter.errors[:scheduled_at].any? %>
         <p data-form-part="error"><%= newsletter.errors[:scheduled_at].first %></p>
       <% end %>

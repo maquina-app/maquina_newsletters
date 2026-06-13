@@ -67,6 +67,21 @@ module MaquinaNewsletters
       end
     end
 
+    # Time-of-day options for the schedule dropdown: 8:00 AM to 8:00 PM in
+    # 30-minute steps. Returns [label, value] pairs ("8:00 AM" => "08:00") for
+    # options_for_select / f.select; the value is the HH:MM stored as
+    # scheduled_time and composed into scheduled_at.
+    def newsletter_time_options
+      (480..1200).step(30).map do |minutes|
+        hour, minute = minutes.divmod(60)
+        value = format("%02d:%02d", hour, minute)
+        period = hour < 12 ? "AM" : "PM"
+        hour12 = hour % 12
+        hour12 = 12 if hour12.zero?
+        ["#{hour12}:#{format('%02d', minute)} #{period}", value]
+      end
+    end
+
     # Fallback icon renderer for the engine's own views. The host app
     # (recuerd0 + maquina_components) normally provides a richer `icon_for`
     # via MaquinaComponents::IconsHelper; this placeholder is only used when

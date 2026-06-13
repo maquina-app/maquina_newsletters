@@ -24,12 +24,20 @@
       <%# Inline schedule: pick a date and time, then schedule. Any approved %>
       <%# newsletter can be scheduled even if it had no stored time. %>
       <%= form_with url: newsletter_schedule_path(newsletter), method: :post,
-            data: { component: "form" }, class: "flex flex-wrap items-end gap-2" do |f| %>
+            data: { component: "form" }, class: "flex flex-wrap items-end gap-3" do |f| %>
         <div data-form-part="group">
-          <%= label_tag "newsletter_scheduled_at", "Send at", data: { component: "label" } %>
-          <%= datetime_local_field_tag "newsletter[scheduled_at]",
-                newsletter.scheduled_at&.strftime("%Y-%m-%dT%H:%M"),
-                data: { component: "input" }, required: true %>
+          <%= label_tag "newsletter_scheduled_on", "Send on", data: { component: "label" } %>
+          <%= render "components/date_picker",
+                selected: newsletter.scheduled_at,
+                input_name: "newsletter[scheduled_on]",
+                placeholder: "Pick a date",
+                required: true %>
+        </div>
+        <div data-form-part="group">
+          <%= label_tag "newsletter_scheduled_time", "At", data: { component: "label" } %>
+          <%= select_tag "newsletter[scheduled_time]",
+                options_for_select(newsletter_time_options, newsletter.scheduled_time || "08:00"),
+                data: { component: "select" } %>
         </div>
         <%= hidden_field_tag "newsletter[batch_size]", newsletter.batch_size %>
         <%= f.submit "Schedule", data: { component: "button", variant: "primary" } %>

@@ -36,8 +36,11 @@ module MaquinaNewsletters
       # Schedule in the (recent) past so the wait_until job is immediately runnable,
       # with batch_size 2 → two batches across 3 recipients (a day apart).
       ActionMailer::Base.deliveries.clear
+      past = 1.minute.ago
       post "/backstage/newsletters/newsletters/#{newsletter.id}/schedule", headers: @auth,
-           params: { newsletter: { scheduled_at: 1.minute.ago, batch_size: 2 } }
+           params: { newsletter: { scheduled_on: past.to_date.iso8601,
+                                   scheduled_time: past.strftime("%H:%M"),
+                                   batch_size: 2 } }
       assert newsletter.reload.scheduled?
       assert_equal 2, newsletter.batch_size
 

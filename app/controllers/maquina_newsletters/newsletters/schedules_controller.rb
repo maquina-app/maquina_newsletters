@@ -7,7 +7,10 @@ module MaquinaNewsletters
 
       # POST /newsletters/:newsletter_id/schedule
       def create
-        @newsletter.schedule!(at: schedule_params[:scheduled_at], batch_size: schedule_params[:batch_size])
+        at = ::MaquinaNewsletters::Newsletter.compose_datetime(
+          schedule_params[:scheduled_on], schedule_params[:scheduled_time]
+        )
+        @newsletter.schedule!(at: at, batch_size: schedule_params[:batch_size])
         ::MaquinaNewsletters::Scheduler.call(@newsletter)
         redirect_to(newsletter_path(@newsletter), notice: "Newsletter scheduled.", status: :see_other)
       rescue ArgumentError, ActiveRecord::RecordInvalid => e
@@ -23,7 +26,7 @@ module MaquinaNewsletters
       private
 
       def schedule_params
-        params.expect(newsletter: [:scheduled_at, :batch_size])
+        params.expect(newsletter: [:scheduled_on, :scheduled_time, :batch_size])
       end
     end
   end
