@@ -10,6 +10,10 @@ A **mountable Rails 8 engine** for newsletter drafting, approval, scheduling, an
 - `bin/standardrb --fix` — lint autocorrect (Standard).
 - `bin/rails test path/to/test.rb[:LINE]` — narrow test while iterating; `bin/ci` to confirm before done.
 
+## Keep code standard (use the agents)
+
+Before considering work done, run it past the relevant agent to enforce house standards: **`rails-simplifier`** for Ruby/Rails code (37signals patterns), **`maquina-ui-standards`** for views/UI (maquina_components usage), **`better-stimulus`** for any Stimulus controller. Then `bin/ci`.
+
 ## Gotchas
 
 - **Engine migrations auto-register — do NOT add an append-migrations initializer** — A mounted engine is already in `migration_railties`, so `db:migrate` finds `db/migrate/`. Adding the initializer registers it twice → `ActiveRecord::DuplicateMigrationNameError`. Hosts copy via `bin/rails railties:install:migrations`. // T09
