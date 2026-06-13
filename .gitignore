@@ -17,3 +17,7 @@
 
 # Built gem
 /*.gem
+
+# Local planning/spec docs — not part of the gem
+/specs/
+/tasks/
