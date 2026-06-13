@@ -1,61 +1,56 @@
-<%# T26: Form partial for new and edit %>
-<%# Uses the maquina_components data-attribute form API (spec §5) with %>
-<%# inline field errors rather than a top-of-form error list. %>
+<%# Form partial for new and edit. Uses the maquina_components data-attribute %>
+<%# form API (spec §5): the gem's form.css styles data-component="input"/ %>
+<%# "label"/"button" and data-form-part="group"/"actions"/"error", so fields %>
+<%# carry only those attributes plus layout utilities — no duplicated styling. %>
 <%= form_with model: newsletter, url: form_url, data: { component: "form" }, class: "space-y-4" do |f| %>
-  <div data-form-part="group" class="space-y-1.5">
-    <%= f.label :subject, data: { component: "label" }, class: "text-sm font-medium leading-none" %>
+  <div data-form-part="group">
+    <%= f.label :subject, data: { component: "label" } %>
     <%= f.text_field :subject,
           data: { component: "input" },
-          class: "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm",
           required: true,
           minlength: 1,
           maxlength: 254,
           autocomplete: "off",
           placeholder: "Newsletter subject line" %>
     <% if newsletter.errors[:subject].any? %>
-      <p data-form-part="error" class="text-sm text-destructive"><%= newsletter.errors[:subject].first %></p>
+      <p data-form-part="error"><%= newsletter.errors[:subject].first %></p>
     <% end %>
   </div>
 
-  <div data-form-part="group" class="space-y-1.5">
-    <%= f.label :body, data: { component: "label" }, class: "text-sm font-medium leading-none" %>
-    <%= f.rich_text_area :body, class: "block w-full rounded-md border border-input bg-background px-3 py-2 text-sm" %>
+  <div data-form-part="group">
+    <%= f.label :body, data: { component: "label" } %>
+    <%= f.rich_text_area :body %>
     <% if newsletter.errors[:body].any? %>
-      <p data-form-part="error" class="text-sm text-destructive"><%= newsletter.errors[:body].first %></p>
+      <p data-form-part="error"><%= newsletter.errors[:body].first %></p>
     <% end %>
   </div>
 
   <div class="grid grid-cols-2 gap-4">
-    <div data-form-part="group" class="space-y-1.5">
-      <%= f.label :scheduled_at, data: { component: "label" }, class: "text-sm font-medium leading-none" %>
-      <%= f.datetime_local_field :scheduled_at,
-            data: { component: "input" },
-            class: "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm" %>
+    <div data-form-part="group">
+      <%= f.label :scheduled_at, data: { component: "label" } %>
+      <%= f.datetime_local_field :scheduled_at, data: { component: "input" } %>
       <% if newsletter.errors[:scheduled_at].any? %>
-        <p data-form-part="error" class="text-sm text-destructive"><%= newsletter.errors[:scheduled_at].first %></p>
+        <p data-form-part="error"><%= newsletter.errors[:scheduled_at].first %></p>
       <% end %>
     </div>
 
-    <div data-form-part="group" class="space-y-1.5">
-      <%= f.label :batch_size, "Batch size (0 = all at once)", data: { component: "label" }, class: "text-sm font-medium leading-none" %>
+    <div data-form-part="group">
+      <%= f.label :batch_size, "Batch size (0 = all at once)", data: { component: "label" } %>
       <%= f.number_field :batch_size,
             data: { component: "input" },
-            class: "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm",
             min: 0,
             inputmode: "numeric",
             value: f.object.batch_size || 0 %>
       <% if newsletter.errors[:batch_size].any? %>
-        <p data-form-part="error" class="text-sm text-destructive"><%= newsletter.errors[:batch_size].first %></p>
+        <p data-form-part="error"><%= newsletter.errors[:batch_size].first %></p>
       <% end %>
     </div>
   </div>
 
-  <div data-form-part="actions" class="flex gap-2">
+  <div data-form-part="actions">
     <%= f.submit (newsletter.persisted? ? "Update newsletter" : "Save as draft"),
-          data: { component: "button", variant: "primary" },
-          class: "inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90" %>
+          data: { component: "button", variant: "primary" } %>
     <%= link_to "Cancel", (newsletter.persisted? ? newsletter_path(newsletter) : newsletters_path),
-          data: { component: "button", variant: "outline" },
-          class: "inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent" %>
+          data: { component: "button", variant: "outline" } %>
   </div>
 <% end %>

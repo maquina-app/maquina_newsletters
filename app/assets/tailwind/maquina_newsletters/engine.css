@@ -9,3 +9,50 @@
    for Tailwind classes with no host-side paths. The engine ships no theme — it
    uses the host's maquina_components theme tokens. */
 @source "../../../views/";
+
+/* Give the Trix body editor a comfortable authoring height. The gem styles
+   data-component="textarea" but not Trix, which otherwise starts very short. */
+trix-editor {
+  min-height: 16rem;
+}
+
+/* Inline email-preview typography. The show page renders the ActionText body
+   directly (no iframe), so it needs basic readable styling and the image
+   constraint that previously lived in the mailer template. Uses the host's
+   maquina_components theme tokens so it tracks the active theme. */
+.newsletter-prose {
+  color: var(--foreground);
+  line-height: 1.6;
+}
+.newsletter-prose img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 4px;
+}
+.newsletter-prose h1,
+.newsletter-prose h2,
+.newsletter-prose h3 {
+  font-weight: 600;
+  margin: 1em 0 0.5em;
+  line-height: 1.25;
+}
+.newsletter-prose p {
+  margin: 0.75em 0;
+}
+.newsletter-prose a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.newsletter-prose ul,
+.newsletter-prose ol {
+  margin: 0.75em 0;
+  padding-left: 1.5em;
+  list-style: revert;
+}
+.newsletter-prose blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 1em;
+  margin: 0.75em 0;
+  color: var(--muted-foreground);
+}
