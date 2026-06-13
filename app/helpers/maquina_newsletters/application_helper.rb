@@ -33,9 +33,37 @@ module MaquinaNewsletters
     # Action Text's own `action_controller_renderer` is built on a bare
     # ActionController::Base, whose routes are the application's. Rendering the
     # body through it makes attachment URLs resolve correctly.
+    #
+    # That renderer has no incoming request, so without an explicit host it
+    # builds URLs against ActionDispatch's placeholder host ("example.org"),
+    # which breaks the images. We give it the right host per context: the live
+    # request's host on the web, and the mailer's configured host
+    # (default_url_options) in emails — so the show page uses the real host and
+    # delivered emails get absolute URLs.
     def newsletter_body(newsletter)
-      ActionText::Content.with_renderer(ActionText::Content.action_controller_renderer) do
+      renderer = ActionText::Content.action_controller_renderer
+      env = newsletter_attachment_url_env
+      renderer = renderer.new(env) if env.present?
+
+      ActionText::Content.with_renderer(renderer) do
         newsletter.body.to_s.html_safe
+      end
+    end
+
+    # Rack env (http_host/https) used to resolve Active Storage attachment URLs
+    # when rendering a body. Prefers the live request; falls back to the mailer's
+    # default_url_options when rendering an email (no request). Returns {} when
+    # neither is available — the host must set default_url_options for emails.
+    def newsletter_attachment_url_env
+      req = request if respond_to?(:request)
+      if req.try(:host).present?
+        { http_host: req.host_with_port, https: req.ssl? }
+      else
+        opts = ::ActionMailer::Base.default_url_options || {}
+        return {} if opts[:host].blank?
+
+        host = opts[:port] ? "#{opts[:host]}:#{opts[:port]}" : opts[:host]
+        { http_host: host, https: opts[:protocol].to_s == "https" }
       end
     end
 
