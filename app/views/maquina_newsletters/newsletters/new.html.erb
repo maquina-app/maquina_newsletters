@@ -1,4 +1,7 @@
 <% content_for :title, "New newsletter" %>
+<% content_for :breadcrumbs do %>
+  <%= breadcrumbs({ "Newsletters" => newsletters_path }, "New") %>
+<% end %>
 
 <%= render "components/card" do %>
   <%= render "components/card/header" do %>

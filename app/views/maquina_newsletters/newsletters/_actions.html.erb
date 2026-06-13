@@ -1,60 +1,102 @@
-<%# T27: Context-sensitive action buttons per state (spec §10) %>
-<div class="flex flex-wrap gap-2">
-  <% case newsletter.status %>
-  <% when "draft" %>
-    <%= button_to "Approve", newsletter_approval_path(newsletter),
-          method: :post,
-          data: { component: "button", variant: "primary" } %>
-    <%= button_to "Send now", newsletter_delivery_path(newsletter),
-          method: :post,
-          data: { component: "button", variant: "destructive" },
-          form: { data: { turbo_confirm: "Send this newsletter now?" } } %>
-    <%= button_to "Delete", newsletter_path(newsletter),
-          method: :delete,
-          data: { component: "button", variant: "outline" },
-          form: { data: { turbo_confirm: "Delete this draft?" } } %>
-  <% when "approved" %>
-    <%= button_to "Schedule", newsletter_schedule_path(newsletter),
-          method: :post,
-          params: { newsletter: { scheduled_at: newsletter.scheduled_at, batch_size: newsletter.batch_size } },
-          data: { component: "button", variant: "primary" } %>
-    <%= button_to "Send now", newsletter_delivery_path(newsletter),
-          method: :post,
-          data: { component: "button", variant: "destructive" },
-          form: { data: { turbo_confirm: "Send this newsletter now?" } } %>
-    <%= button_to "Back to draft", newsletter_approval_path(newsletter),
-          method: :delete,
-          data: { component: "button", variant: "outline" } %>
-  <% when "scheduled" %>
-    <%= button_to "Send now", newsletter_delivery_path(newsletter),
-          method: :post,
-          data: { component: "button", variant: "destructive" },
-          form: { data: { turbo_confirm: "Send this newsletter now?" } } %>
-    <%= button_to "Unschedule", newsletter_schedule_path(newsletter),
-          method: :delete,
-          data: { component: "button", variant: "outline" } %>
-    <%= button_to "Back to draft", newsletter_approval_path(newsletter),
-          method: :delete,
-          data: { component: "button", variant: "outline" } %>
-  <% when "sending" %>
-    <p class="text-sm text-muted-foreground">Sending in progress. See Mission Control Jobs for queue status.</p>
-  <% when "sent" %>
-    <p class="text-sm text-muted-foreground">
-      Sent <%= time_ago_in_words(newsletter.sent_at) %> ago
-      to <%= newsletter.recipients_count %> recipients.
-    </p>
-  <% when "failed" %>
-    <%= button_to "Back to draft", newsletter_approval_path(newsletter),
-          method: :delete,
-          data: { component: "button", variant: "primary" } %>
-    <%= button_to "Delete", newsletter_path(newsletter),
-          method: :delete,
-          data: { component: "button", variant: "destructive" },
-          form: { data: { turbo_confirm: "Delete this newsletter?" } } %>
-  <% end %>
+<%# Context-sensitive actions for the show page footer (spec §10). %>
+<%# Primary/secondary buttons sit in a row; rare or destructive actions %>
+<%# (Send now, Delete) are demoted into an overflow (⋮) menu behind a %>
+<%# confirm; a test-send disclosure sits below while the newsletter is %>
+<%# still being prepared. %>
+<div class="flex w-full flex-col gap-4">
+  <div class="flex flex-wrap items-end gap-2">
+    <% case newsletter.status %>
+    <% when "draft" %>
+      <%= button_to "Approve", newsletter_approval_path(newsletter),
+            method: :post, data: { component: "button", variant: "primary" } %>
 
-  <%# Test send (only on draft) %>
-  <% if newsletter.draft? %>
-    <%= render "test_send", newsletter: newsletter %>
+      <div class="ml-auto">
+        <%= dropdown_menu do |menu| %>
+          <% menu.trigger(variant: :ghost, size: :icon) { icon_for :ellipsis, class: "size-4" } %>
+          <% menu.content(align: :end) do |items| %>
+            <% items.item "Send now", href: newsletter_delivery_path(newsletter), method: :post, icon: :mail,
+                  data: { turbo_confirm: "Send this newsletter to all recipients now?" } %>
+          <% end %>
+        <% end %>
+      </div>
+
+    <% when "approved" %>
+      <%# Inline schedule: pick a date and time, then schedule. Any approved %>
+      <%# newsletter can be scheduled even if it had no stored time. %>
+      <%= form_with url: newsletter_schedule_path(newsletter), method: :post,
+            data: { component: "form" }, class: "flex flex-wrap items-end gap-2" do |f| %>
+        <div data-form-part="group">
+          <%= label_tag "newsletter_scheduled_at", "Send at", data: { component: "label" } %>
+          <%= datetime_local_field_tag "newsletter[scheduled_at]",
+                newsletter.scheduled_at&.strftime("%Y-%m-%dT%H:%M"),
+                data: { component: "input" }, required: true %>
+        </div>
+        <%= hidden_field_tag "newsletter[batch_size]", newsletter.batch_size %>
+        <%= f.submit "Schedule", data: { component: "button", variant: "primary" } %>
+      <% end %>
+
+      <%= button_to "Back to draft", newsletter_approval_path(newsletter),
+            method: :delete, data: { component: "button", variant: "outline" } %>
+
+      <div class="ml-auto">
+        <%= dropdown_menu do |menu| %>
+          <% menu.trigger(variant: :ghost, size: :icon) { icon_for :ellipsis, class: "size-4" } %>
+          <% menu.content(align: :end) do |items| %>
+            <% items.item "Send now", href: newsletter_delivery_path(newsletter), method: :post, icon: :mail,
+                  data: { turbo_confirm: "Send this newsletter to all recipients now?" } %>
+          <% end %>
+        <% end %>
+      </div>
+
+    <% when "scheduled" %>
+      <%= button_to "Unschedule", newsletter_schedule_path(newsletter),
+            method: :delete, data: { component: "button", variant: "outline" } %>
+      <%= button_to "Back to draft", newsletter_approval_path(newsletter),
+            method: :delete, data: { component: "button", variant: "outline" } %>
+
+      <div class="ml-auto">
+        <%= dropdown_menu do |menu| %>
+          <% menu.trigger(variant: :ghost, size: :icon) { icon_for :ellipsis, class: "size-4" } %>
+          <% menu.content(align: :end) do |items| %>
+            <% items.item "Send now", href: newsletter_delivery_path(newsletter), method: :post, icon: :mail,
+                  data: { turbo_confirm: "Send this newsletter to all recipients now?" } %>
+          <% end %>
+        <% end %>
+      </div>
+
+    <% when "failed" %>
+      <%= button_to "Back to draft", newsletter_approval_path(newsletter),
+            method: :delete, data: { component: "button", variant: "primary" } %>
+
+      <div class="ml-auto">
+        <%= dropdown_menu do |menu| %>
+          <% menu.trigger(variant: :ghost, size: :icon) { icon_for :ellipsis, class: "size-4" } %>
+          <% menu.content(align: :end) do |items| %>
+            <% items.item "Delete", href: newsletter_path(newsletter), method: :delete,
+                  variant: :destructive, icon: :trash,
+                  data: { turbo_confirm: "Delete this newsletter permanently?" } %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Test send — one email to an arbitrary address, ignoring batch/schedule. %>
+  <% if newsletter.test_sendable? %>
+    <details class="border-t border-border pt-3">
+      <summary class="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
+        Send a test email
+      </summary>
+      <%= form_with url: newsletter_test_delivery_path(newsletter), method: :post,
+            data: { component: "form" }, class: "mt-3 flex flex-wrap items-end gap-2" do |f| %>
+        <div data-form-part="group" class="flex-1">
+          <%= label_tag "test_email", "Test email address", data: { component: "label" } %>
+          <%= email_field_tag "test_email", nil,
+                data: { component: "input" }, required: true,
+                placeholder: "you@example.com", autocomplete: "email" %>
+        </div>
+        <%= f.submit "Send test", data: { component: "button", variant: "outline" } %>
+      <% end %>
+    </details>
   <% end %>
 </div>

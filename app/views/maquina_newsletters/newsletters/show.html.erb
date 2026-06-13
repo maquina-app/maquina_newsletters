@@ -1,8 +1,12 @@
-<%# T27: Show view — header + preview iframe + action buttons + schedule form %>
+<%# Show view — details card (with actions in the footer) + inline preview %>
 <% content_for :title, @newsletter.subject %>
+<% content_for :breadcrumbs do %>
+  <%= breadcrumbs({ "Newsletters" => newsletters_path }, @newsletter.subject) %>
+<% end %>
 
 <div class="space-y-6">
-  <%# Header card %>
+  <%# Details card: subject + status + metadata, with Edit in the header and %>
+  <%# the state-transition actions in the footer (only when there are any). %>
   <%= render "components/card" do %>
     <%= render "components/card/header", layout: :row do %>
       <div>
@@ -14,10 +18,10 @@
           <span class="ml-2">Created <%= time_ago_in_words(@newsletter.created_at) %> ago</span>
         <% end %>
       </div>
-      <% if @newsletter.draft? || @newsletter.approved? || @newsletter.scheduled? || @newsletter.failed? %>
+      <% if @newsletter.actionable? %>
         <%= render "components/card/action" do %>
           <%= link_to "Edit", edit_newsletter_path(@newsletter),
-                class: "inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent" %>
+                data: { component: "button", variant: "outline", size: "sm" } %>
         <% end %>
       <% end %>
     <% end %>
@@ -34,7 +38,7 @@
         </div>
         <div>
           <dt class="font-medium text-muted-foreground">Batch size</dt>
-          <dd><%= @newsletter.batch_size %></dd>
+          <dd><%= @newsletter.batch_size.zero? ? "All at once" : @newsletter.batch_size %></dd>
         </div>
         <div>
           <dt class="font-medium text-muted-foreground">Sent at</dt>
@@ -42,9 +46,16 @@
         </div>
       </dl>
     <% end %>
+
+    <% if @newsletter.actionable? %>
+      <%= render "components/card/footer" do %>
+        <%= render "actions", newsletter: @newsletter %>
+      <% end %>
+    <% end %>
   <% end %>
 
-  <%# Preview iframe card %>
+  <%# Email preview — the ActionText body rendered inline (no iframe), %>
+  <%# constrained to a typical email column width and styled by engine.css. %>
   <%= render "components/card" do %>
     <%= render "components/card/header" do %>
       <%= render "components/card/title", text: "Email preview" %>
@@ -52,20 +63,9 @@
             text: "How the email will render in a recipient's mail client." %>
     <% end %>
     <%= render "components/card/content" do %>
-      <iframe src="<%= newsletter_preview_path(@newsletter) %>"
-              class="w-full h-[600px] rounded border border-border"
-              sandbox="allow-same-origin"
-              title="Email preview"></iframe>
-    <% end %>
-  <% end %>
-
-  <%# Action buttons (context-sensitive) %>
-  <%= render "components/card" do %>
-    <%= render "components/card/header" do %>
-      <%= render "components/card/title", text: "Actions" %>
-    <% end %>
-    <%= render "components/card/content" do %>
-      <%= render "actions", newsletter: @newsletter %>
+      <div class="newsletter-prose mx-auto w-full max-w-[600px] rounded border border-border bg-background p-6">
+        <%= @newsletter.body %>
+      </div>
     <% end %>
   <% end %>
 </div>
