@@ -27,35 +27,41 @@
     <% end %>
   </div>
 
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-    <div data-form-part="group">
-      <%= f.label :scheduled_on, "Scheduled date & time (optional)", data: { component: "label" } %>
-      <div class="flex flex-wrap items-center gap-2">
+  <fieldset class="space-y-1.5">
+    <legend class="text-sm font-medium leading-none">Schedule <span class="font-normal text-muted-foreground">(optional)</span></legend>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div data-form-part="group">
+        <%= f.label :scheduled_on, "Date", data: { component: "label" } %>
         <%= render "components/date_picker",
               selected: newsletter.scheduled_at || Date.current,
               input_name: "newsletter[scheduled_on]",
               placeholder: "Pick a date" %>
+      </div>
+
+      <div data-form-part="group">
+        <%= f.label :scheduled_time, "Time", data: { component: "label" } %>
         <%= f.select :scheduled_time,
               options_for_select(newsletter_time_options, newsletter.scheduled_time || "08:00"),
               {}, data: { component: "select" } %>
       </div>
-      <% if newsletter.errors[:scheduled_at].any? %>
-        <p data-form-part="error"><%= newsletter.errors[:scheduled_at].first %></p>
-      <% end %>
-    </div>
 
-    <div data-form-part="group">
-      <%= f.label :batch_size, "Batch size (0 = all at once)", data: { component: "label" } %>
-      <%= f.number_field :batch_size,
-            data: { component: "input" },
-            min: 0,
-            inputmode: "numeric",
-            value: f.object.batch_size || 0 %>
-      <% if newsletter.errors[:batch_size].any? %>
-        <p data-form-part="error"><%= newsletter.errors[:batch_size].first %></p>
-      <% end %>
+      <div data-form-part="group">
+        <%= f.label :batch_size, "Batch size", data: { component: "label" } %>
+        <%= f.number_field :batch_size,
+              data: { component: "input" },
+              min: 0,
+              inputmode: "numeric",
+              value: f.object.batch_size || 0 %>
+        <p data-form-part="description">0 = send to everyone at once.</p>
+      </div>
     </div>
-  </div>
+    <% if newsletter.errors[:scheduled_at].any? %>
+      <p data-form-part="error"><%= newsletter.errors[:scheduled_at].first %></p>
+    <% end %>
+    <% if newsletter.errors[:batch_size].any? %>
+      <p data-form-part="error"><%= newsletter.errors[:batch_size].first %></p>
+    <% end %>
+  </fieldset>
 
   <div data-form-part="actions">
     <%= f.submit (newsletter.persisted? ? "Update newsletter" : "Save as draft"),

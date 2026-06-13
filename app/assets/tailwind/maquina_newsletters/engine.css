@@ -10,6 +10,33 @@
    uses the host's maquina_components theme tokens. */
 @source "../../../views/";
 
+/* Schedule date picker: the trigger sits low in the form/card, so open the
+   calendar ABOVE it (the gem opens downward, which clips at the bottom of the
+   page — and Safari, lacking CSS anchor positioning, can't auto-flip). Also
+   raise its stacking order so it paints over later content, and let it fill its
+   form column. These rules load after the gem's, so they win on equal
+   specificity. */
+[data-form-part="group"] > [data-component="date-picker"] {
+  display: block;
+  width: 100%;
+}
+[data-date-picker-part="popover"] {
+  z-index: 50;
+  /* Anchor-positioning browsers (Chrome): open above, flip down only if no room. */
+  position-area: top span-right;
+  margin-top: 0;
+  margin-bottom: 0.25rem;
+}
+/* Static fallback (Safari): force above the trigger. */
+@supports not (position-area: bottom) {
+  [data-date-picker-part="popover"] {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: 0.25rem;
+  }
+}
+
 /* Style the Trix body editor to match the maquina_components inputs and give it
    a comfortable authoring height for newsletters with images and rich content.
    Scoped under .newsletter-editor so it outranks trix.css's own `trix-editor`
