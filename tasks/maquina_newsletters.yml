@@ -8,9 +8,9 @@
 
 spec: specs/maquina_newsletters.html
 date: 2026-06-12
-current_task: T12
+current_task: T13
 total_tasks: 45
-completed_tasks: 11
+completed_tasks: 12
 
 phases:
   - id: 0
@@ -37,9 +37,9 @@ phases:
     tasks:
       - { id: T09, title: "Create the newsletters migration",             status: done, completed_at: "2026-06-12", depends_on: [T08] }
       - { id: T10, title: "Create the excluded_emails migration",         status: done, completed_at: "2026-06-12", depends_on: [T09] }
-      - { id: T11, title: "Implement the Newsletter model",               status: in_progress, started_at: "2026-06-12", depends_on: [T09] }
-      - { id: T12, title: "Implement the ExcludedEmail model",            status: pending, depends_on: [T10] }
-      - { id: T13, title: "Add ActionText to Newsletter",                 status: pending, depends_on: [T11] }
+      - { id: T11, title: "Implement the Newsletter model",               status: done, completed_at: "2026-06-12", depends_on: [T09] }
+      - { id: T12, title: "Implement the ExcludedEmail model",            status: done, completed_at: "2026-06-12", depends_on: [T10] }
+      - { id: T13, title: "Add ActionText to Newsletter",                 status: done, completed_at: "2026-06-12", depends_on: [T11] }
       - { id: T14, title: "Implement resolved_recipients",                status: pending, depends_on: [T11, T12] }
 
   - id: 3
