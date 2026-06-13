@@ -50,7 +50,7 @@ module MaquinaNewsletters
     test "POST /newsletters creates a newsletter and redirects" do
       assert_difference -> { ::MaquinaNewsletters::Newsletter.count }, 1 do
         post "/backstage/newsletters/newsletters", headers: @auth_headers,
-             params: { newsletter: { subject: "Hello", body: "<h1>Hi</h1>" } }
+          params: {newsletter: {subject: "Hello", body: "<h1>Hi</h1>"}}
       end
       # After create, the controller redirects to the show page.
       assert_response :redirect
@@ -59,7 +59,7 @@ module MaquinaNewsletters
     test "POST /newsletters with invalid data re-renders new with 422" do
       assert_no_difference -> { ::MaquinaNewsletters::Newsletter.count } do
         post "/backstage/newsletters/newsletters", headers: @auth_headers,
-             params: { newsletter: { subject: "", body: "" } }
+          params: {newsletter: {subject: "", body: ""}}
       end
       assert_response :unprocessable_entity
     end
@@ -79,7 +79,7 @@ module MaquinaNewsletters
     test "PATCH /newsletters/:id updates and redirects" do
       n = ::MaquinaNewsletters::Newsletter.create!(subject: "X", body: "<h1>Y</h1>")
       patch "/backstage/newsletters/newsletters/#{n.id}", headers: @auth_headers,
-            params: { newsletter: { subject: "Updated", body: "<h1>Y</h1>" } }
+        params: {newsletter: {subject: "Updated", body: "<h1>Y</h1>"}}
       assert_response :redirect
       assert_equal "Updated", n.reload.subject
     end

@@ -6,8 +6,8 @@ MaquinaNewsletters.configure do |config|
   # Which records receive a newsletter. recipient_model is a String constantized
   # at use-time; recipient_scope is a scope on it returning a relation; and
   # recipient_email_attr is the email column read from each record.
-  config.recipient_model      = "User"
-  config.recipient_scope      = :active
+  config.recipient_model = "User"
+  config.recipient_scope = :active
   config.recipient_email_attr = :email_address
 
   # --- Base controller / authentication -------------------------------------

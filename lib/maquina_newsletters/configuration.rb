@@ -17,18 +17,18 @@ module MaquinaNewsletters
     # and password, the engine's BasicAuthentication concern enforces HTTP Basic
     # Auth. When the host's base controller handles auth, leave this disabled.
     attr_accessor :base_controller_class,
-                  :http_basic_auth_enabled,
-                  :http_basic_auth_user,
-                  :http_basic_auth_password
+      :http_basic_auth_enabled,
+      :http_basic_auth_user,
+      :http_basic_auth_password
 
     def initialize
-      @recipient_model      = "User"
-      @recipient_scope      = :active
+      @recipient_model = "User"
+      @recipient_scope = :active
       @recipient_email_attr = :email_address
 
-      @base_controller_class    = "ActionController::Base"
-      @http_basic_auth_enabled  = false
-      @http_basic_auth_user     = nil
+      @base_controller_class = "ActionController::Base"
+      @http_basic_auth_enabled = false
+      @http_basic_auth_user = nil
       @http_basic_auth_password = nil
     end
 

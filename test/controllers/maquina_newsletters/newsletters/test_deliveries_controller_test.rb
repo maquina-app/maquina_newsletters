@@ -18,7 +18,7 @@ module MaquinaNewsletters
         perform_enqueued_jobs do
           assert_difference -> { ActionMailer::Base.deliveries.size }, 1 do
             post "/backstage/newsletters/newsletters/#{n.id}/test_delivery", headers: @auth_headers,
-                 params: { test_email: "preview@example.com" }
+              params: {test_email: "preview@example.com"}
           end
         end
         assert_equal "preview@example.com", ActionMailer::Base.deliveries.last.to.first
@@ -31,7 +31,7 @@ module MaquinaNewsletters
         perform_enqueued_jobs do
           assert_difference -> { ActionMailer::Base.deliveries.size }, 1 do
             post "/backstage/newsletters/newsletters/#{n.id}/test_delivery", headers: @auth_headers,
-                 params: { test_email: "preview@example.com" }
+              params: {test_email: "preview@example.com"}
           end
         end
         assert n.reload.approved?, "Status should remain approved after test delivery"
@@ -41,14 +41,14 @@ module MaquinaNewsletters
         n = ::MaquinaNewsletters::Newsletter.create!(subject: "Hello", body: "<h1>Hi</h1>")
         n.update!(status: "sent")
         post "/backstage/newsletters/newsletters/#{n.id}/test_delivery", headers: @auth_headers,
-             params: { test_email: "preview@example.com" }
+          params: {test_email: "preview@example.com"}
         assert_response :not_found
       end
 
       test "POST /newsletters/:newsletter_id/test_delivery with invalid email returns 422" do
         n = ::MaquinaNewsletters::Newsletter.create!(subject: "Hello", body: "<h1>Hi</h1>")
         post "/backstage/newsletters/newsletters/#{n.id}/test_delivery", headers: @auth_headers,
-             params: { test_email: "not-an-email" }
+          params: {test_email: "not-an-email"}
         assert_response :unprocessable_entity
       end
     end

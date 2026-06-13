@@ -24,7 +24,7 @@ module MaquinaNewsletters
       # Create (draft)
       assert_difference -> { Newsletter.count }, 1 do
         post "/backstage/newsletters/newsletters", headers: @auth,
-             params: { newsletter: { subject: "Launch day", body: "<h1>Hello</h1>" } }
+          params: {newsletter: {subject: "Launch day", body: "<h1>Hello</h1>"}}
       end
       newsletter = Newsletter.order(:created_at).last
       assert newsletter.draft?
@@ -38,9 +38,9 @@ module MaquinaNewsletters
       ActionMailer::Base.deliveries.clear
       past = 1.minute.ago
       post "/backstage/newsletters/newsletters/#{newsletter.id}/schedule", headers: @auth,
-           params: { newsletter: { scheduled_on: past.to_date.iso8601,
-                                   scheduled_time: past.strftime("%H:%M"),
-                                   batch_size: 2 } }
+        params: {newsletter: {scheduled_on: past.to_date.iso8601,
+                              scheduled_time: past.strftime("%H:%M"),
+                              batch_size: 2}}
       assert newsletter.reload.scheduled?
       assert_equal 2, newsletter.batch_size
 
@@ -86,7 +86,7 @@ module MaquinaNewsletters
 
       assert_no_difference -> { Newsletter.where.not(status: "draft").count } do
         post "/backstage/newsletters/newsletters/#{newsletter.id}/test_delivery", headers: @auth,
-             params: { test_email: "reviewer@example.com" }
+          params: {test_email: "reviewer@example.com"}
       end
 
       assert newsletter.reload.draft?, "test send must not change state"

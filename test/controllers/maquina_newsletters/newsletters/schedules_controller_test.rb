@@ -18,9 +18,9 @@ module MaquinaNewsletters
         n.approve!  # can only schedule from approved
         scheduled = 1.day.from_now
         post "/backstage/newsletters/newsletters/#{n.id}/schedule", headers: @auth_headers,
-             params: { newsletter: { scheduled_on: scheduled.to_date.iso8601,
-                                     scheduled_time: scheduled.strftime("%H:%M"),
-                                     batch_size: 50 } }
+          params: {newsletter: {scheduled_on: scheduled.to_date.iso8601,
+                                scheduled_time: scheduled.strftime("%H:%M"),
+                                batch_size: 50}}
         assert_response :redirect
         n.reload
         assert n.scheduled?
@@ -33,9 +33,9 @@ module MaquinaNewsletters
         n.approve!
         past = 2.hours.ago
         post "/backstage/newsletters/newsletters/#{n.id}/schedule", headers: @auth_headers,
-             params: { newsletter: { scheduled_on: past.to_date.iso8601,
-                                     scheduled_time: past.strftime("%H:%M"),
-                                     batch_size: 0 } }
+          params: {newsletter: {scheduled_on: past.to_date.iso8601,
+                                scheduled_time: past.strftime("%H:%M"),
+                                batch_size: 0}}
         assert_response :redirect
         n.reload
         assert n.scheduled?

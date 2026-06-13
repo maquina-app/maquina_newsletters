@@ -38,7 +38,11 @@ module MaquinaNewsletters
     end
 
     test "approve! transitions draft to approved" do
-      n = newsletters(:draft_newsletter) rescue MaquinaNewsletters::Newsletter.create!(subject: "x", body: "<h1>y</h1>")
+      n = begin
+        newsletters(:draft_newsletter)
+      rescue
+        MaquinaNewsletters::Newsletter.create!(subject: "x", body: "<h1>y</h1>")
+      end
       n.approve!
       assert n.approved?
     end

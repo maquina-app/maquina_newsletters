@@ -10,7 +10,7 @@ module MaquinaNewsletters
         filename: "pixel.png", content_type: "image/png"
       )
       n = ::MaquinaNewsletters::Newsletter.create!(subject: "With image",
-            body: %(<div>Hello</div><action-text-attachment sgid="#{blob.attachable_sgid}"></action-text-attachment>))
+        body: %(<div>Hello</div><action-text-attachment sgid="#{blob.attachable_sgid}"></action-text-attachment>))
 
       mail = ::MaquinaNewsletters::NewsletterMailer.issue(n, "x@example.com")
       html = mail.html_part ? mail.html_part.body.decoded : mail.body.decoded

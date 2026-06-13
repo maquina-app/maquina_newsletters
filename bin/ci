@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Continuous integration runner, modeled on Rails 8.1's bin/ci. Run with bin/ci.
+# This is an engine (no config/boot), so we load the bundle directly rather than
+# booting an app.
+require "bundler/setup"
+require "active_support"
+require "active_support/continuous_integration"
+
+CI = ActiveSupport::ContinuousIntegration
+require_relative "../config/ci"

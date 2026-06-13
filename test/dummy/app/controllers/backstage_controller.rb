@@ -11,10 +11,11 @@ class BackstageController < ActionController::Base
   before_action :authenticate_backstage
 
   private
-    def authenticate_backstage
-      authenticate_or_request_with_http_basic("Backstage") do |user, password|
-        user == ENV.fetch("BACKSTAGE_USER", "") &&
-          password == ENV.fetch("BACKSTAGE_PASSWORD", "")
-      end
+
+  def authenticate_backstage
+    authenticate_or_request_with_http_basic("Backstage") do |user, password|
+      user == ENV.fetch("BACKSTAGE_USER", "") &&
+        password == ENV.fetch("BACKSTAGE_PASSWORD", "")
     end
+  end
 end

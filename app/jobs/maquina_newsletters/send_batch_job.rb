@@ -40,7 +40,7 @@ module MaquinaNewsletters
       else
         newsletter.mark_sent!
       end
-    rescue StandardError => e # A2
+    rescue => e # A2
       newsletter&.mark_failed!
       raise e
     end
@@ -54,7 +54,7 @@ module MaquinaNewsletters
       batch.count do |email|
         NewsletterMailer.issue(newsletter, email).deliver_now
         false
-      rescue StandardError => e
+      rescue => e
         Rails.logger.error(
           "MaquinaNewsletters::SendBatchJob: delivery to #{email} failed " \
           "for newsletter #{newsletter.id}: #{e.class}: #{e.message}"

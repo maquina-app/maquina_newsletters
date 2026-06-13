@@ -11,7 +11,7 @@ module MaquinaNewsletters
 
     test "inherits from BackstageController" do
       assert MaquinaNewsletters::ApplicationController.ancestors.include?(::BackstageController),
-             "ApplicationController should inherit from ::BackstageController"
+        "ApplicationController should inherit from ::BackstageController"
     end
 
     test "is unauthenticated when accessed without credentials" do
@@ -28,7 +28,7 @@ module MaquinaNewsletters
       # we'll get a routing error or 404 — anything other than 401 is fine
       # for "auth passed".
       get "/backstage/newsletters/newsletters",
-          headers: { "HTTP_AUTHORIZATION" => ActionController::HttpAuthentication::Basic.encode_credentials("test", "test") }
+        headers: {"HTTP_AUTHORIZATION" => ActionController::HttpAuthentication::Basic.encode_credentials("test", "test")}
       assert_not_equal 401, response.status
     end
   end

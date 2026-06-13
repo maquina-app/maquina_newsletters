@@ -1,0 +1,6 @@
+# Standard config (https://github.com/standardrb/standard).
+# The dummy app under test/dummy is a generated Rails host harness, not gem
+# code, so it's excluded from linting.
+ignore:
+  - "test/dummy/**/*"
+  - "vendor/**/*"

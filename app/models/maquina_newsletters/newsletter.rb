@@ -8,17 +8,17 @@ module MaquinaNewsletters
 
     has_rich_text :body
 
-    validates :subject, presence: true, length: { maximum: 254 }
-    validates :status,  inclusion: { in: STATUSES }
-    validates :batch_size, numericality: { greater_than_or_equal_to: 0 }
+    validates :subject, presence: true, length: {maximum: 254}
+    validates :status, inclusion: {in: STATUSES}
+    validates :batch_size, numericality: {greater_than_or_equal_to: 0}
 
     # status predicates
-    def draft?     = status == "draft"
-    def approved?  = status == "approved"
+    def draft? = status == "draft"
+    def approved? = status == "approved"
     def scheduled? = status == "scheduled"
-    def sending?   = status == "sending"
-    def sent?      = status == "sent"
-    def failed?    = status == "failed"
+    def sending? = status == "sending"
+    def sent? = status == "sent"
+    def failed? = status == "failed"
 
     # Has at least one state-transition action available (drives whether the
     # show page renders an actions footer at all). sending/sent are terminal
@@ -30,13 +30,33 @@ module MaquinaNewsletters
     def test_sendable? = draft? || approved? || scheduled?
 
     # state transitions (called by controllers / jobs)
-    def approve!;       update!(status: "approved"); end
-    def schedule!(at:, batch_size:); update!(status: "scheduled", scheduled_at: at, batch_size: batch_size); end
-    def unschedule!;    update!(status: "approved", scheduled_at: nil); end
-    def back_to_draft!; update!(status: "draft",    scheduled_at: nil, batch_size: 0); end
-    def start_sending!; update!(status: "sending"); end
-    def mark_sent!;     update!(status: "sent", sent_at: Time.current); end
-    def mark_failed!;   update!(status: "failed"); end
+    def approve!
+      update!(status: "approved")
+    end
+
+    def schedule!(at:, batch_size:)
+      update!(status: "scheduled", scheduled_at: at, batch_size: batch_size)
+    end
+
+    def unschedule!
+      update!(status: "approved", scheduled_at: nil)
+    end
+
+    def back_to_draft!
+      update!(status: "draft", scheduled_at: nil, batch_size: 0)
+    end
+
+    def start_sending!
+      update!(status: "sending")
+    end
+
+    def mark_sent!
+      update!(status: "sent", sent_at: Time.current)
+    end
+
+    def mark_failed!
+      update!(status: "failed")
+    end
 
     # The schedule form's time dropdown pre-selects this (the time-of-day part of
     # the stored scheduled_at). The date picker reads scheduled_at directly.
@@ -51,7 +71,7 @@ module MaquinaNewsletters
       date = date.to_s.strip
       return nil if date.empty?
 
-      Time.zone.parse("#{date} #{time.to_s.strip.presence || '00:00'}")
+      Time.zone.parse("#{date} #{time.to_s.strip.presence || "00:00"}")
     end
 
     # Enqueues the first batch of this newsletter's send. A single path serves
@@ -84,8 +104,8 @@ module MaquinaNewsletters
     # via SQL ORDER BY) keeps the order stable across DB adapters.
     def resolved_recipients
       model_class = MaquinaNewsletters.recipient_class
-      scope_name  = MaquinaNewsletters.recipient_scope
-      attr_name   = MaquinaNewsletters.recipient_email_attr
+      scope_name = MaquinaNewsletters.recipient_scope
+      attr_name = MaquinaNewsletters.recipient_email_attr
 
       pool = model_class.public_send(scope_name).pluck(attr_name)
       excluded = MaquinaNewsletters::ExcludedEmail.pluck(:email)

@@ -9,9 +9,9 @@ module MaquinaNewsletters
     #   failed              -> :destructive
     def status_badge_variant(newsletter)
       case newsletter.status
-      when "sent"      then :success
-      when "sending"   then :warning
-      when "failed"    then :destructive
+      when "sent" then :success
+      when "sending" then :warning
+      when "failed" then :destructive
       when "approved", "scheduled" then :default
       else :secondary
       end
@@ -57,13 +57,13 @@ module MaquinaNewsletters
     def newsletter_attachment_url_env
       req = request if respond_to?(:request)
       if req.try(:host).present?
-        { http_host: req.host_with_port, https: req.ssl? }
+        {http_host: req.host_with_port, https: req.ssl?}
       else
         opts = ::ActionMailer::Base.default_url_options || {}
         return {} if opts[:host].blank?
 
         host = opts[:port] ? "#{opts[:host]}:#{opts[:port]}" : opts[:host]
-        { http_host: host, https: opts[:protocol].to_s == "https" }
+        {http_host: host, https: opts[:protocol].to_s == "https"}
       end
     end
 
@@ -75,10 +75,10 @@ module MaquinaNewsletters
       (480..1200).step(30).map do |minutes|
         hour, minute = minutes.divmod(60)
         value = format("%02d:%02d", hour, minute)
-        period = hour < 12 ? "AM" : "PM"
+        period = (hour < 12) ? "AM" : "PM"
         hour12 = hour % 12
         hour12 = 12 if hour12.zero?
-        ["#{hour12}:#{format('%02d', minute)} #{period}", value]
+        ["#{hour12}:#{format("%02d", minute)} #{period}", value]
       end
     end
 
@@ -101,7 +101,7 @@ module MaquinaNewsletters
     unless gem_icons_helper
       def icon_for(name, **options)
         css = options[:class]
-        content_tag(:span, name.to_s, class: ["icon", css].compact.join(" "), data: { icon: name })
+        content_tag(:span, name.to_s, class: ["icon", css].compact.join(" "), data: {icon: name})
       end
     end
   end

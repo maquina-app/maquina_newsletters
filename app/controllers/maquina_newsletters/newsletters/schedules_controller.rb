@@ -45,7 +45,7 @@ module MaquinaNewsletters
 
       def next_half_hour
         now = Time.current.change(sec: 0)
-        now.min < 30 ? now.change(min: 30) : now.change(min: 0) + 1.hour
+        (now.min < 30) ? now.change(min: 30) : now.change(min: 0) + 1.hour
       end
 
       def schedule_params

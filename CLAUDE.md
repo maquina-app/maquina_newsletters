@@ -38,9 +38,28 @@ bin/rails db:create
 bin/rails db:migrate
 bin/rails db:migrate RAILS_ENV=test
 
+# Lint (Standard, via standardrb) — autocorrect with --fix
+bin/standardrb
+bin/standardrb --fix
+
+# Full CI pipeline (style + tests), modeled on Rails 8.1's bin/ci
+bin/ci
+
 # Build the gem
 gem build
 ```
+
+## Development workflow
+
+**While working on code**, run the *specific* test for what you're touching for a
+fast feedback loop, e.g. `bin/rails test test/models/maquina_newsletters/newsletter_test.rb`
+(or `:LINE` for a single test) — don't run the whole suite on every change.
+
+**Before considering any change done**, run `bin/ci` to confirm everything is
+green (it runs `bin/standardrb` then the full `bin/rails test`). Treat a green
+`bin/ci` as the bar for "done" — fix style with `bin/standardrb --fix` and any
+failing tests until it passes. This is the standard loop: narrow test while
+iterating → `bin/ci` to confirm.
 
 ## Context management
 

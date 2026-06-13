@@ -16,7 +16,7 @@ module MaquinaNewsletters
       # The engine relies on the host setting a default from. This test ensures
       # the dummy app's ApplicationMailer is configured.
       assert ::ApplicationMailer.default_params[:from].present?,
-             "Host's ::ApplicationMailer must have default from: configured"
+        "Host's ::ApplicationMailer must have default from: configured"
     end
   end
 end

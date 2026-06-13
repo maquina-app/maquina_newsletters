@@ -15,63 +15,63 @@ module MaquinaNewsletters
 
     test "recognizes newsletter#index" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters", action: "index" },
+        {controller: "maquina_newsletters/newsletters", action: "index"},
         eng("/newsletters")
       )
     end
 
     test "recognizes newsletter#show" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters", action: "show", id: "1" },
+        {controller: "maquina_newsletters/newsletters", action: "show", id: "1"},
         eng("/newsletters/1")
       )
     end
 
     test "recognizes POST /newsletters/:newsletter_id/approval" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters/approvals", action: "create", newsletter_id: "1" },
-        { path: eng("/newsletters/1/approval"), method: :post }
+        {controller: "maquina_newsletters/newsletters/approvals", action: "create", newsletter_id: "1"},
+        {path: eng("/newsletters/1/approval"), method: :post}
       )
     end
 
     test "recognizes DELETE /newsletters/:newsletter_id/approval" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters/approvals", action: "destroy", newsletter_id: "1" },
-        { path: eng("/newsletters/1/approval"), method: :delete }
+        {controller: "maquina_newsletters/newsletters/approvals", action: "destroy", newsletter_id: "1"},
+        {path: eng("/newsletters/1/approval"), method: :delete}
       )
     end
 
     test "recognizes POST /newsletters/:newsletter_id/schedule" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters/schedules", action: "create", newsletter_id: "1" },
-        { path: eng("/newsletters/1/schedule"), method: :post }
+        {controller: "maquina_newsletters/newsletters/schedules", action: "create", newsletter_id: "1"},
+        {path: eng("/newsletters/1/schedule"), method: :post}
       )
     end
 
     test "recognizes DELETE /newsletters/:newsletter_id/schedule" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters/schedules", action: "destroy", newsletter_id: "1" },
-        { path: eng("/newsletters/1/schedule"), method: :delete }
+        {controller: "maquina_newsletters/newsletters/schedules", action: "destroy", newsletter_id: "1"},
+        {path: eng("/newsletters/1/schedule"), method: :delete}
       )
     end
 
     test "recognizes POST /newsletters/:newsletter_id/delivery" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters/deliveries", action: "create", newsletter_id: "1" },
-        { path: eng("/newsletters/1/delivery"), method: :post }
+        {controller: "maquina_newsletters/newsletters/deliveries", action: "create", newsletter_id: "1"},
+        {path: eng("/newsletters/1/delivery"), method: :post}
       )
     end
 
     test "recognizes POST /newsletters/:newsletter_id/test_delivery" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters/test_deliveries", action: "create", newsletter_id: "1" },
-        { path: eng("/newsletters/1/test_delivery"), method: :post }
+        {controller: "maquina_newsletters/newsletters/test_deliveries", action: "create", newsletter_id: "1"},
+        {path: eng("/newsletters/1/test_delivery"), method: :post}
       )
     end
 
     test "recognizes engine root" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters", action: "index" },
+        {controller: "maquina_newsletters/newsletters", action: "index"},
         MOUNT_PREFIX
       )
     end

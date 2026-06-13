@@ -18,23 +18,24 @@ module MaquinaNewsletters
     end
 
     private
-      def authenticate_by_http_basic
-        return unless MaquinaNewsletters.http_basic_auth_enabled
 
-        user, password = http_basic_authentication_credentials
-        if user && password
-          authenticate_or_request_with_http_basic("Newsletters") do |given_user, given_password|
-            ActiveSupport::SecurityUtils.secure_compare(given_user, user) &
-              ActiveSupport::SecurityUtils.secure_compare(given_password, password)
-          end
-        else
-          request_http_basic_authentication
+    def authenticate_by_http_basic
+      return unless MaquinaNewsletters.http_basic_auth_enabled
+
+      user, password = http_basic_authentication_credentials
+      if user && password
+        authenticate_or_request_with_http_basic("Newsletters") do |given_user, given_password|
+          ActiveSupport::SecurityUtils.secure_compare(given_user, user) &
+            ActiveSupport::SecurityUtils.secure_compare(given_password, password)
         end
+      else
+        request_http_basic_authentication
       end
+    end
 
-      def http_basic_authentication_credentials
-        [ MaquinaNewsletters.http_basic_auth_user.presence,
-          MaquinaNewsletters.http_basic_auth_password.presence ]
-      end
+    def http_basic_authentication_credentials
+      [MaquinaNewsletters.http_basic_auth_user.presence,
+        MaquinaNewsletters.http_basic_auth_password.presence]
+    end
   end
 end

@@ -82,9 +82,10 @@ module MaquinaNewsletters
       end
 
       private
-        def migration_exists?(name)
-          Dir.glob(File.join(destination_root, "db/migrate/*_#{name}.*rb")).any?
-        end
+
+      def migration_exists?(name)
+        Dir.glob(File.join(destination_root, "db/migrate/*_#{name}.*rb")).any?
+      end
     end
   end
 end

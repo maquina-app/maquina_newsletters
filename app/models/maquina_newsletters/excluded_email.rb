@@ -5,8 +5,8 @@ module MaquinaNewsletters
     self.table_name = "maquina_newsletters_excluded_emails"
 
     validates :email, presence: true,
-                       format: { with: URI::MailTo::EMAIL_REGEXP },
-                       uniqueness: { case_sensitive: false }
+      format: {with: URI::MailTo::EMAIL_REGEXP},
+      uniqueness: {case_sensitive: false}
 
     before_validation :normalize_email
 
