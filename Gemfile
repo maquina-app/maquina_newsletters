@@ -18,6 +18,13 @@ gem "turbo-rails"
 gem "stimulus-rails"
 gem "maquina-components", path: "../maquina_components"
 
+# Active Storage image variants: Trix-uploaded images render through
+# blob.representation in the host's active_storage/blobs/_blob partial, which
+# needs a variant processor + a system image library (libvips by default, or
+# ImageMagick). Without it the representation endpoint 500s. Belongs to the host
+# app in production; here it lets the dummy app display newsletter images.
+gem "image_processing", "~> 1.2"
+
 # Preview outbound mail in the browser during dummy-app development instead of
 # actually sending it.
 gem "letter_opener", group: :development
