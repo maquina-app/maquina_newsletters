@@ -1,0 +1,60 @@
+<%# T27: Context-sensitive action buttons per state (spec §10) %>
+<div class="flex flex-wrap gap-2">
+  <% case newsletter.status %>
+  <% when "draft" %>
+    <%= button_to "Approve", newsletter_approval_path(newsletter),
+          method: :post,
+          data: { component: "button", variant: "primary" } %>
+    <%= button_to "Send now", newsletter_delivery_path(newsletter),
+          method: :post,
+          data: { component: "button", variant: "destructive" },
+          form: { data: { turbo_confirm: "Send this newsletter now?" } } %>
+    <%= button_to "Delete", newsletter_path(newsletter),
+          method: :delete,
+          data: { component: "button", variant: "outline" },
+          form: { data: { turbo_confirm: "Delete this draft?" } } %>
+  <% when "approved" %>
+    <%= button_to "Schedule", newsletter_schedule_path(newsletter),
+          method: :post,
+          params: { newsletter: { scheduled_at: newsletter.scheduled_at, batch_size: newsletter.batch_size } },
+          data: { component: "button", variant: "primary" } %>
+    <%= button_to "Send now", newsletter_delivery_path(newsletter),
+          method: :post,
+          data: { component: "button", variant: "destructive" },
+          form: { data: { turbo_confirm: "Send this newsletter now?" } } %>
+    <%= button_to "Back to draft", newsletter_approval_path(newsletter),
+          method: :delete,
+          data: { component: "button", variant: "outline" } %>
+  <% when "scheduled" %>
+    <%= button_to "Send now", newsletter_delivery_path(newsletter),
+          method: :post,
+          data: { component: "button", variant: "destructive" },
+          form: { data: { turbo_confirm: "Send this newsletter now?" } } %>
+    <%= button_to "Unschedule", newsletter_schedule_path(newsletter),
+          method: :delete,
+          data: { component: "button", variant: "outline" } %>
+    <%= button_to "Back to draft", newsletter_approval_path(newsletter),
+          method: :delete,
+          data: { component: "button", variant: "outline" } %>
+  <% when "sending" %>
+    <p class="text-sm text-muted-foreground">Sending in progress. See Mission Control Jobs for queue status.</p>
+  <% when "sent" %>
+    <p class="text-sm text-muted-foreground">
+      Sent <%= time_ago_in_words(newsletter.sent_at) %> ago
+      to <%= newsletter.recipients_count %> recipients.
+    </p>
+  <% when "failed" %>
+    <%= button_to "Back to draft", newsletter_approval_path(newsletter),
+          method: :delete,
+          data: { component: "button", variant: "primary" } %>
+    <%= button_to "Delete", newsletter_path(newsletter),
+          method: :delete,
+          data: { component: "button", variant: "destructive" },
+          form: { data: { turbo_confirm: "Delete this newsletter?" } } %>
+  <% end %>
+
+  <%# Test send (only on draft) %>
+  <% if newsletter.draft? %>
+    <%= render "test_send", newsletter: newsletter %>
+  <% end %>
+</div>

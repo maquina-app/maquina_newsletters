@@ -1,0 +1,12 @@
+<% content_for :title, "New newsletter" %>
+
+<%= render "components/card" do %>
+  <%= render "components/card/header" do %>
+    <%= render "components/card/title", text: "New newsletter" %>
+    <%= render "components/card/description",
+          text: "Compose a new newsletter to send to your active users." %>
+  <% end %>
+  <%= render "components/card/content" do %>
+    <%= render "form", newsletter: @newsletter, form_url: newsletters_path %>
+  <% end %>
+<% end %>

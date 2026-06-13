@@ -1,0 +1,10 @@
+<% content_for :title, "Edit newsletter" %>
+
+<%= render "components/card" do %>
+  <%= render "components/card/header" do %>
+    <%= render "components/card/title", text: "Edit newsletter" %>
+  <% end %>
+  <%= render "components/card/content" do %>
+    <%= render "form", newsletter: @newsletter, form_url: newsletter_path(@newsletter) %>
+  <% end %>
+<% end %>

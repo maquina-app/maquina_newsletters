@@ -1,0 +1,71 @@
+<%# T27: Show view — header + preview iframe + action buttons + schedule form %>
+<% content_for :title, @newsletter.subject %>
+
+<div class="space-y-6">
+  <%# Header card %>
+  <%= render "components/card" do %>
+    <%= render "components/card/header", layout: :row do %>
+      <div>
+        <%= render "components/card/title", text: @newsletter.subject %>
+        <%= render "components/card/description" do %>
+          <%= render "components/badge", variant: status_badge_variant(@newsletter) do %>
+            <%= @newsletter.status.humanize %>
+          <% end %>
+          <span class="ml-2">Created <%= time_ago_in_words(@newsletter.created_at) %> ago</span>
+        <% end %>
+      </div>
+      <% if @newsletter.draft? || @newsletter.approved? || @newsletter.scheduled? || @newsletter.failed? %>
+        <%= render "components/card/action" do %>
+          <%= link_to "Edit", edit_newsletter_path(@newsletter),
+                class: "inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent" %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render "components/card/content" do %>
+      <dl class="grid grid-cols-2 gap-4 text-sm">
+        <div>
+          <dt class="font-medium text-muted-foreground">Recipients</dt>
+          <dd><%= @newsletter.recipients_count || "—" %></dd>
+        </div>
+        <div>
+          <dt class="font-medium text-muted-foreground">Scheduled at</dt>
+          <dd><%= @newsletter.scheduled_at ? l(@newsletter.scheduled_at, format: :short) : "—" %></dd>
+        </div>
+        <div>
+          <dt class="font-medium text-muted-foreground">Batch size</dt>
+          <dd><%= @newsletter.batch_size %></dd>
+        </div>
+        <div>
+          <dt class="font-medium text-muted-foreground">Sent at</dt>
+          <dd><%= @newsletter.sent_at ? l(@newsletter.sent_at, format: :short) : "—" %></dd>
+        </div>
+      </dl>
+    <% end %>
+  <% end %>
+
+  <%# Preview iframe card %>
+  <%= render "components/card" do %>
+    <%= render "components/card/header" do %>
+      <%= render "components/card/title", text: "Email preview" %>
+      <%= render "components/card/description",
+            text: "How the email will render in a recipient's mail client." %>
+    <% end %>
+    <%= render "components/card/content" do %>
+      <iframe src="<%= newsletter_preview_path(@newsletter) %>"
+              class="w-full h-[600px] rounded border border-border"
+              sandbox="allow-same-origin"
+              title="Email preview"></iframe>
+    <% end %>
+  <% end %>
+
+  <%# Action buttons (context-sensitive) %>
+  <%= render "components/card" do %>
+    <%= render "components/card/header" do %>
+      <%= render "components/card/title", text: "Actions" %>
+    <% end %>
+    <%= render "components/card/content" do %>
+      <%= render "actions", newsletter: @newsletter %>
+    <% end %>
+  <% end %>
+</div>

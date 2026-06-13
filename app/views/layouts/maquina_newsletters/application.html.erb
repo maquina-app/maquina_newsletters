@@ -1,17 +1,31 @@
+<%# MaquinaNewsletters engine layout %>
+<%# Per spec §10: "The engine uses the host app's layout if available" %>
+<%# We use a minimal layout here. In production, the host app (recuerd0) %>
+<%# may override this with its own layout via `layout 'application'`. %>
+<%# The maquina_components usage in the views below requires the host %>
+<%# to provide those partials at app/views/components/... — this is the %>
+<%# standard maquina_components convention. %>
 <!DOCTYPE html>
 <html>
-<head>
-  <title>Maquina newsletters</title>
-  <%= csrf_meta_tags %>
-  <%= csp_meta_tag %>
-
-  <%= yield :head %>
-
-  <%= stylesheet_link_tag    "maquina_newsletters/application", media: "all" %>
-</head>
-<body>
-
-<%= yield %>
-
-</body>
+  <head>
+    <title><%= content_for?(:title) ? yield(:title) : "Newsletters" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag if respond_to?(:csp_meta_tag) %>
+  </head>
+  <body>
+    <main class="container mx-auto px-4 py-8 max-w-4xl">
+      <% if notice.present? %>
+        <div class="mb-4">
+          <%= render "components/alert" do %><%= notice %><% end %>
+        </div>
+      <% end %>
+      <% if alert.present? %>
+        <div class="mb-4">
+          <%= render "components/alert", variant: :destructive do %><%= alert %><% end %>
+        </div>
+      <% end %>
+      <%= yield %>
+    </main>
+  </body>
 </html>

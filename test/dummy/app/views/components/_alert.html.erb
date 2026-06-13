@@ -1,0 +1,4 @@
+<div data-component="alert" data-variant="<%= local_assigns[:variant] || :default %>"
+     class="rounded-lg border p-4 <%= local_assigns[:variant] == :destructive ? 'border-destructive/50 text-destructive bg-destructive/10' : 'border-border bg-card' %>">
+  <%= yield %>
+</div>

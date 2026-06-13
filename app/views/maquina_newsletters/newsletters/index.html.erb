@@ -1,0 +1,83 @@
+<%# T25: Index view — list of newsletters with status badges and table %>
+<%# Per spec §10 (UI Screens — Index). Uses the host app's %>
+<%# maquina_components partials (card, badge, empty). %>
+<% content_for :title, "Newsletters" %>
+
+<%= render "components/card" do %>
+  <%= render "components/card/header", layout: :row do %>
+    <div>
+      <%= render "components/card/title", text: "Newsletters" %>
+      <%= render "components/card/description",
+            text: "Draft, schedule, and send your newsletter campaigns." %>
+    </div>
+    <%= render "components/card/action" do %>
+      <%= link_to "New newsletter", new_newsletter_path,
+            data: { component: "button", variant: "primary" },
+            class: "inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90" %>
+    <% end %>
+  <% end %>
+
+  <%= render "components/card/content" do %>
+    <%# Status filter pills (spec §10) — toggle_group_simple with one item per
+        status plus "All". Each item links to the index with a ?status= param;
+        the controller filters on it. %>
+    <div class="mb-4">
+      <%= toggle_group_simple(
+            type: :single,
+            variant: :outline,
+            value: (@status || "all"),
+            items: [{ value: "all", label: "All", href: newsletters_path }] +
+              MaquinaNewsletters::Newsletter::STATUSES.map { |s|
+                { value: s, label: s.humanize, href: newsletters_path(status: s) }
+              }
+          ) %>
+    </div>
+
+    <% if @newsletters.empty? %>
+      <%= render "components/empty" do %>
+        <%= render "components/empty/header" do %>
+          <%= render "components/empty/media" do %>
+            <div class="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+              <%= icon_for :inbox, class: "size-8 text-muted-foreground" %>
+            </div>
+          <% end %>
+          <%= render "components/empty/title",
+                text: @status ? "No #{@status.humanize.downcase} newsletters" : "No newsletters yet" %>
+          <%= render "components/empty/description",
+                text: @status ? "Try a different filter." : "Write your first newsletter to get started." %>
+        <% end %>
+        <%= render "components/empty/content" do %>
+          <% if @status %>
+            <%= link_to "Show all", newsletters_path,
+                  data: { component: "button", variant: "outline" },
+                  class: "inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent" %>
+          <% else %>
+            <%= link_to "New newsletter", new_newsletter_path,
+                  data: { component: "button", variant: "primary" },
+                  class: "inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90" %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= simple_table(@newsletters, columns: [
+            { header: "Subject", accessor: ->(n) {
+                link_to(n.subject, newsletter_path(n), class: "font-medium hover:underline")
+              } },
+            { header: "Status", accessor: ->(n) {
+                render("components/badge", variant: status_badge_variant(n)) { n.status.humanize }
+              } },
+            { header: "Recipients", accessor: ->(n) { n.recipients_count || "—" } },
+            { header: "Sent at", accessor: ->(n) { n.sent_at ? l(n.sent_at, format: :short) : "—" } },
+            { header: "Created", accessor: ->(n) { l(n.created_at, format: :short) } }
+          ]) %>
+
+      <%# Pagination (spec §10). Wired once a Pagy instance is available
+          (controller T42). pagination_nav renders nothing while @pagy is nil. %>
+      <% if defined?(@pagy) && @pagy %>
+        <div class="mt-4">
+          <%= pagination_nav(@pagy, :newsletters_path, params: { status: @status }.compact) %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
