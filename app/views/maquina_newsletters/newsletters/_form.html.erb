@@ -32,7 +32,7 @@
       <%= f.label :scheduled_on, "Scheduled date & time (optional)", data: { component: "label" } %>
       <div class="flex flex-wrap items-center gap-2">
         <%= render "components/date_picker",
-              selected: newsletter.scheduled_at,
+              selected: newsletter.scheduled_at || Date.current,
               input_name: "newsletter[scheduled_on]",
               placeholder: "Pick a date" %>
         <%= f.select :scheduled_time,

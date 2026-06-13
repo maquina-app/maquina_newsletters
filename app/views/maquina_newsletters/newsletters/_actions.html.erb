@@ -28,7 +28,7 @@
         <div data-form-part="group">
           <%= label_tag "newsletter_scheduled_on", "Send on", data: { component: "label" } %>
           <%= render "components/date_picker",
-                selected: newsletter.scheduled_at,
+                selected: newsletter.scheduled_at || Date.current,
                 input_name: "newsletter[scheduled_on]",
                 placeholder: "Pick a date",
                 required: true %>
