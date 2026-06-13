@@ -1,3 +1,7 @@
+# Backstage user/password for tests — prevents ENV.fetch from raising.
+ENV["BACKSTAGE_USER"]     ||= "test"
+ENV["BACKSTAGE_PASSWORD"] ||= "test"
+
 # The test environment is used exclusively to run your application's
 # test suite. You never need to work with it otherwise. Remember that
 # your test database is "scratch space" for the test suite and is wiped
