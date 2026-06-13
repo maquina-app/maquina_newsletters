@@ -13,6 +13,17 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag if respond_to?(:csp_meta_tag) %>
 
+    <%# Turbo page morphing + scroll preservation. Submitting a state change %>
+    <%# (approve, schedule, …) redirects back to the same page; morphing keeps %>
+    <%# the DOM and scroll position instead of a full reload. Guarded so the %>
+    <%# engine still renders in a host without turbo-rails. %>
+    <% if respond_to?(:turbo_refreshes_with) %>
+      <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+    <% else %>
+      <meta name="turbo-refresh-method" content="morph">
+      <meta name="turbo-refresh-scroll" content="preserve">
+    <% end %>
+
     <%# Pull in the host's Tailwind build (with the maquina_components engine %>
     <%# CSS import + theme variables) so the components are styled, plus the %>
     <%# importmap JS so their Stimulus controllers are interactive. Each tag %>
@@ -32,6 +43,12 @@
   </head>
   <body>
     <main class="container mx-auto px-4 py-8 max-w-4xl">
+      <%# Breadcrumb navigation. Each view overrides the trail via %>
+      <%# content_for(:breadcrumbs); the default is just "Newsletters". %>
+      <div class="mb-6">
+        <%= content_for?(:breadcrumbs) ? yield(:breadcrumbs) : breadcrumbs({}, "Newsletters") %>
+      </div>
+
       <% if notice.present? %>
         <div class="mb-4">
           <%= render "components/alert" do %><%= notice %><% end %>
