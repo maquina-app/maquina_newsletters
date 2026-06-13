@@ -1,5 +1,13 @@
 require "active_support/core_ext/integer/time"
 
+# Backstage Basic Auth credentials for local development. The engine reads
+# BACKSTAGE_USER / BACKSTAGE_PASSWORD from ENV (see
+# MaquinaNewsletters::ApplicationController). Export your own before
+# `bin/rails server` to override; these defaults just make the dummy app
+# click-ready at /backstage/newsletters with admin / admin.
+ENV["BACKSTAGE_USER"]     ||= "admin"
+ENV["BACKSTAGE_PASSWORD"] ||= "admin"
+
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -30,6 +38,11 @@ Rails.application.configure do
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
+
+  # Preview sent newsletters in the browser via letter_opener instead of
+  # delivering for real. Opens each message in a new tab on delivery.
+  config.action_mailer.delivery_method = :letter_opener
+  config.action_mailer.perform_deliveries = true
 
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
