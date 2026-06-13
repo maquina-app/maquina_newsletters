@@ -1,7 +1,13 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  email_address: MyString
+alice:
+  email_address: alice@example.com
 
-two:
-  email_address: MyString
+bob:
+  email_address: bob@example.com
+
+carol:
+  email_address: carol@example.com
+
+deleted_user:
+  email_address: deleted-anon-12345@example.com

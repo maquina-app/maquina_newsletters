@@ -28,5 +28,19 @@ module MaquinaNewsletters
     def start_sending!; update!(status: "sending"); end
     def mark_sent!;     update!(status: "sent", sent_at: Time.current); end
     def mark_failed!;   update!(status: "failed"); end
+
+    # Returns the array of email addresses this newsletter would be sent to:
+    # queries configured recipient model + scope, plucks the email attribute,
+    # subtracts the exclusion list. Output is downcased and deduped.
+    def resolved_recipients
+      model_class = MaquinaNewsletters.recipient_class
+      scope_name  = MaquinaNewsletters.recipient_scope
+      attr_name   = MaquinaNewsletters.recipient_email_attr
+
+      pool = model_class.public_send(scope_name).pluck(attr_name)
+      excluded = MaquinaNewsletters::ExcludedEmail.pluck(:email)
+
+      (pool.compact.map(&:downcase) - excluded.map(&:downcase)).uniq
+    end
   end
 end

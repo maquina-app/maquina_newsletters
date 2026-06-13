@@ -8,9 +8,9 @@
 
 spec: specs/maquina_newsletters.html
 date: 2026-06-12
-current_task: T13
+current_task: T15
 total_tasks: 45
-completed_tasks: 12
+completed_tasks: 14
 
 phases:
   - id: 0
@@ -40,7 +40,7 @@ phases:
       - { id: T11, title: "Implement the Newsletter model",               status: done, completed_at: "2026-06-12", depends_on: [T09] }
       - { id: T12, title: "Implement the ExcludedEmail model",            status: done, completed_at: "2026-06-12", depends_on: [T10] }
       - { id: T13, title: "Add ActionText to Newsletter",                 status: done, completed_at: "2026-06-12", depends_on: [T11] }
-      - { id: T14, title: "Implement resolved_recipients",                status: pending, depends_on: [T11, T12] }
+      - { id: T14, title: "Implement resolved_recipients",                status: done, completed_at: "2026-06-12", depends_on: [T11, T12] }
 
   - id: 3
     name: "Mailer & Email Rendering"
