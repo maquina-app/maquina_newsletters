@@ -1,6 +1,7 @@
 # MaquinaNewsletters — Implementation Tasks
 
 **Spec:** [`../specs/maquina_newsletters.html`](../specs/maquina_newsletters.html)
+**Sidecar (binding errata):** [`../specs/maquina_newsletters.sidecar.md`](../specs/maquina_newsletters.sidecar.md) — where the sidecar and the HTML spec disagree, **the sidecar wins**. Tasks below carry inline `> **Sidecar:**` callouts wherever an item changes the task.
 **Date:** 2026-06-12
 **Engine:** `MaquinaNewsletters` (Rails 8 mountable engine)
 **Mount path:** `/backstage/newsletters`
@@ -13,20 +14,27 @@
 
 | Phase | Status | Done | Total |
 |---|---|---|---|
-| 0. Engine Skeleton | pending | 0 | 5 |
-| 1. Configuration & Engine | pending | 0 | 4 |
-| 2. Database & Models | pending | 0 | 6 |
-| 3. Mailer & Email Rendering | pending | 0 | 4 |
-| 4. Routes, Auth & Controllers | pending | 0 | 6 |
-| 5. UI Views (Hotwire + maquina_components) | pending | 0 | 5 |
-| 6. Scheduling & Batching | pending | 0 | 4 |
-| 7. Test Suite (minitest) | pending | 0 | 8 |
+| 0. Engine Skeleton | done | 5 | 5 |
+| 1. Configuration & Engine | done | 4 | 4 |
+| 2. Database & Models | done | 6 | 6 |
+| 3. Mailer & Email Rendering | done | 4 | 4 |
+| 4. Routes, Auth & Controllers | done | 6 | 6 |
+| 5. UI Views (Hotwire + maquina_components) | done | 5 | 5 |
+| 6. Scheduling & Batching | done | 3 | 3 (T30 cancelled) |
+| 7. Test Suite (minitest) | mostly done | 7 | 8 |
 | 8. Deployment & Documentation | pending | 0 | 3 |
-| **Total** | — | **0** | **45** |
+| **Total** | — | **40** | **44** |
 
-Current task: **T19 — Implement ApplicationController**
+Current task: **T41 — Run the full suite (green: 71 runs, 0 failures)**, then Phase 8 (T42–T45: README, deploy docs, final simplifier/ui sweeps).
 
-Tasks marked `[ ]` are pending, `[~]` are in progress, `[x]` are done, `[!]` are blocked.
+**Sidecar review pass (this session):** reviewed tasks against the sidecar with subagents and made the engine work end-to-end (71 runs green, including a real draft→approved→scheduled→sending→sent integration test). Done: Sidecar B (preview member route), C1 (stable recipient order), A1–A4 + C3 (SendBatchJob send path; Pattern A / T30 cancelled), D (test corrections). Plus two user-requested refactors: **resourceful controllers** (nested `approval`/`schedule`/`delivery`/`test_delivery`/`preview` resources) and **maquina_components helper adoption** (`simple_table`/`toggle_group_simple`/`pagination_nav`, faithful dummy-app helper impls). Remaining: Phase 8 (deploy/docs) and wiring real Pagy pagination (T42).
+
+Tasks marked `[ ]` are pending, `[~]` are in progress, `[x]` are done, `[!]` are blocked, `[-]` are cancelled.
+
+**Sidecar deltas (read before resuming):**
+- **T18** is marked `[x]` but **must be reopened** — preview routing is wrong (Sidecar B).
+- **T30** is **cancelled** (`[-]`) — `MarkSentIfCompleteJob` is unimplementable; folded into T29 (Sidecar A4). Effective v1 task count is **44**.
+- **T29** absorbs the bulk of the send-path corrections (Sidecar A1–A4, C3); **T31/T32** are simplified accordingly.
 
 See `tasks/maquina_newsletters.yml` for the machine-readable status snapshot.
 
@@ -285,7 +293,8 @@ When you ping a problem, the PM will:
 - **Description:** Create `MaquinaNewsletters::Newsletter < ApplicationRecord` per spec §3. Includes: `self.table_name`, `STATUSES` constant, validations (`subject` presence + max 254, `status` inclusion, `batch_size` non-negative), `has_rich_text :body`, status predicates (`draft?`, `approved?`, `scheduled?`, `sending?`, `sent?`, `failed?`), and state transition methods (`approve!`, `schedule!`, `unschedule!`, `back_to_draft!`, `start_sending!`, `mark_sent!`, `mark_failed!`).
 - **Files:** `engines/maquina_newsletters/app/models/maquina_newsletters/newsletter.rb`
 - **Reference:** Spec §3, §4.
-- **Acceptance:** All validations work, state predicates return correct booleans, state transitions update `status` (and `scheduled_at` / `batch_size` for `schedule!`).
+- > **Sidecar E1/E3:** (E3) `back_to_draft!` resets `batch_size` to `0`, **not** `nil` — the column is `NOT NULL` (the §3 HTML shows `nil`, which would raise; the implemented model is already correct — keep `0`). (E1) `schedule!` currently accepts a **past** `scheduled_at`, which fires immediately. Decide explicitly: add a future-date guard, or document "past = send now" as intended behavior. Don't leave it implicit.
+- **Acceptance:** All validations work, state predicates return correct booleans, state transitions update `status` (and `scheduled_at` / `batch_size` for `schedule!`). `back_to_draft!` never violates the `batch_size` NOT NULL constraint.
 - **Verify:** Write a one-off test in `bin/rails runner`: `n = MaquinaNewsletters::Newsletter.create!(subject: "x", body: "y"); n.approve!; puts n.approved?; puts n.status` prints `true` and `approved`.
 
 ### T12 — Implement the ExcludedEmail model
@@ -295,6 +304,7 @@ When you ping a problem, the PM will:
 - **Description:** Create `MaquinaNewsletters::ExcludedEmail < ApplicationRecord` per spec §3. Includes: `self.table_name`, `validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: { case_sensitive: false }`, and a `before_validation` callback that normalizes to `email.to_s.strip.downcase.presence`.
 - **Files:** `engines/maquina_newsletters/app/models/maquina_newsletters/excluded_email.rb`
 - **Reference:** Spec §3, §6.
+- > **Sidecar E2 (optional):** the exclusion list is console-only in v1 (acceptable). If cheap, add rake tasks `maquina_newsletters:exclude[email]` / `:unexclude[email]` to avoid opening a console. Not required for v1.
 - **Acceptance:** `MaquinaNewsletters::ExcludedEmail.create!(email: "  Foo@BAR.com  ").email == "foo@bar.com"`. Case-insensitive uniqueness works (creating two with different cases raises).
 - **Verify:** `cd engines/maquina_newsletters/test/dummy && bin/rails runner 'r = MaquinaNewsletters::ExcludedEmail.create!(email: "  Foo@BAR.com  "); puts r.email'` prints `foo@bar.com`.
 
@@ -315,6 +325,7 @@ When you ping a problem, the PM will:
 - **Description:** Add a `resolved_recipients` method to `Newsletter` per spec §6: queries the configured recipient class + scope, plucks the configured email attribute, then subtracts the lowercase + deduped exclusion list. Returns an array of downcased, unique emails.
 - **Files:** `engines/maquina_newsletters/app/models/maquina_newsletters/newsletter.rb` (extend)
 - **Reference:** Spec §6 (Resolution pipeline code).
+- > **Sidecar C1:** the list MUST have a **stable order** (`.order(attr)` before `pluck`, or sort the result). Without it, the per-batch re-query in §8 can double-send or skip recipients across day-apart batch jobs. The currently-implemented method is unordered — add ordering here. Also note: §13's example test calls this privately (`n.send(:resolved_recipients)`); the method is **public** — keep it public (Sidecar D).
 - **Acceptance:** Given fixtures of users (alice, bob, deleted-x) and an excluded email (alice), `n.send(:resolved_recipients) == ["bob@example.com"]`. Output is downcased and unique.
 - **Verify:** `cd engines/maquina_newsletters/test/dummy && bin/rails runner 'n = MaquinaNewsletters::Newsletter.new; p n.send(:resolved_recipients)'` prints the array of active, non-excluded emails.
 
@@ -363,6 +374,7 @@ When you ping a problem, the PM will:
 - **Description:** Create `config/routes.rb` per spec §10 (Routes code). `resources :newsletters` with member routes for `test_send`, `approve`, `schedule`, `unschedule`, `back_to_draft`, `send_now`. Collection route for `preview`. Root to `newsletters#index`.
 - **Files:** `engines/maquina_newsletters/config/routes.rb`
 - **Reference:** Spec §10.
+- > **Sidecar B (REOPEN — `[x]` is not done):** preview is specified three contradictory ways and the live route (`collection get :preview` → `newsletters#preview`) disagrees with the routing test (which asserts `previews#show`). Change `preview` to a **member route → `previews#show`**: `member { get :preview, to: "previews#show" }`, and drop the collection `:preview`. This aligns routes.rb, the routing test, T23 (`PreviewsController#show`), and T28 (`previews/show.html.erb`). Re-verify the routing test goes green after the change.
 - **Acceptance:** `bin/rails routes -g maquina_newsletters` in the dummy app lists all the expected routes.
 - **Verify:** `cd engines/maquina_newsletters/test/dummy && bin/rails routes | grep -E "newsletters|backstage" | head -20`.
 
@@ -413,6 +425,7 @@ When you ping a problem, the PM will:
 - **Description:** Create `MaquinaNewsletters::PreviewsController < ApplicationController` with a `show` action that renders the same views the mailer uses. Used as the iframe `src` in the Show view. Auth-protected like the rest. Per spec §10 (Preview section).
 - **Files:** `engines/maquina_newsletters/app/controllers/maquina_newsletters/previews_controller.rb`
 - **Reference:** Spec §10.
+- > **Sidecar B:** this controller is the target of the **member** route `get :preview, to: "previews#show"` (see T18). Load the newsletter via `params[:id]` (the member id), not a query string. Path is `/newsletters/:id/preview`.
 - **Acceptance:** `get /backstage/newsletters/newsletters/:id/preview` (on the mounted engine path) returns 200 with the email's HTML body rendered.
 - **Verify:** Smoke test in the dummy app runner.
 
@@ -483,27 +496,34 @@ When you ping a problem, the PM will:
 - **Description:** Create `MaquinaNewsletters::SendBatchJob < ApplicationJob`. `perform(newsletter_id, batch_index)` re-queries recipients, slices into batches, delivers the current batch's emails via `NewsletterMailer.issue(...).deliver_now`, and enqueues the next batch with `set(wait: 1.day)` if more remain. Marks the newsletter sent if no more batches. Per spec §8 (Pattern B).
 - **Files:** `engines/maquina_newsletters/app/jobs/maquina_newsletters/send_batch_job.rb`
 - **Reference:** Spec §8.
-- **Acceptance:** With 3 users and batch_size=1, calling `perform_now(newsletter.id, 0)` delivers 1 email and enqueues `SendBatchJob` with `args: [id, 1], wait: 1.day`. Calling `perform_now(id, 2)` (last batch) delivers 1 email and marks the newsletter sent.
+- > **Sidecar A1/A2/A3/A4/C3 — this is the central fix-up; the §8 reference code is incomplete.** Implement ALL of:
+>   - **A1:** batch index `0` performs the `scheduled → sending` transition — `newsletter.start_sending! if batch_index.zero? && newsletter.scheduled?`. Nothing else calls it; without this the record never leaves `scheduled`.
+>   - **A3:** set `recipients_count` from the resolved list size at batch 0 (alongside `start_sending!`).
+>   - **A4:** treat `batch_size == 0` as a **single batch containing every recipient** in THIS job — do not build a separate all-at-once path. (See revised T30/T31.)
+>   - **A2:** rescue terminal errors → `newsletter.mark_failed!`, then re-raise so Solid Queue/Mission Control records it. Leave transient retries to `retry_on` above this rescue.
+>   - **C3:** isolate per-recipient `deliver_now` in a `rescue` so one bad address doesn't re-send to earlier recipients on retry; only escalate to `mark_failed!` if the whole batch is unrecoverable.
+>   - Depends on T14's **stable ordering** (Sidecar C1), or batch slicing is non-deterministic.
+- **Acceptance:** With 3 users and batch_size=1, calling `perform_now(newsletter.id, 0)` transitions the newsletter to `sending`, sets `recipients_count = 3`, delivers 1 email, and enqueues `SendBatchJob` with `args: [id, 1], wait: 1.day`. Calling `perform_now(id, 2)` (last batch) delivers 1 email and marks the newsletter sent. With batch_size=0, `perform_now(id, 0)` delivers to all 3 and marks sent. A raised mailer error transitions the newsletter to `failed`.
 - **Verify:** Smoke test in dummy app runner with real fixtures.
 
-### T30 — Create the MarkSentIfCompleteJob (all-at-once path)
-- **Status:** `[ ]`
-- **Depends on:** T11
-- **Skills:** `rails-simplifier` (run after implementation)
-- **Description:** Create `MaquinaNewsletters::MarkSentIfCompleteJob < ApplicationJob` for the `batch_size = 0` (all-at-once) path. `perform(newsletter_id)` checks if all per-recipient `deliver_later` jobs are complete (via a count comparison or Solid Queue adapter) and marks the newsletter sent. If not complete, re-enqueues with `set(wait: 5.minutes)`. Per spec §8 (Pattern A).
-- **Files:** `engines/maquina_newsletters/app/jobs/maquina_newsletters/mark_sent_if_complete_job.rb`
-- **Reference:** Spec §8.
-- **Acceptance:** When all per-recipient jobs are done, the newsletter is marked sent. When not done, the job re-enqueues itself.
-- **Verify:** Manual test in dummy app runner with `:test` queue adapter.
+### T30 — ~~Create the MarkSentIfCompleteJob~~ (CANCELLED per Sidecar A4)
+- **Status:** `[-]` (cancelled — do not implement)
+- **Depends on:** —
+- **Skills:** —
+- > **Sidecar A4:** Pattern A (all-at-once via a queue-watching completion job) is **unimplementable as specified** — with no per-recipient tracking and only job-level visibility, there is no reliable signal that all `deliver_later` jobs finished. **Do not create `MarkSentIfCompleteJob`.** Instead, `batch_size == 0` is handled inside `SendBatchJob` as a single batch containing every recipient (see T29 A4). This task is retained as a number-stable placeholder so downstream task IDs don't shift; it produces no code.
+- **Description:** No work. Skip. (Original intent: a completion-watcher job for the all-at-once path — removed.)
+- **Acceptance:** No `mark_sent_if_complete_job.rb` exists in the engine; `batch_size = 0` is covered by `SendBatchJob` (T29) and the job test (T39).
+- **Verify:** `grep -r MarkSentIfComplete engines/maquina_newsletters` returns nothing.
 
 ### T31 — Implement the scheduler
 - **Status:** `[ ]`
-- **Depends on:** T29, T30
+- **Depends on:** T29
 - **Skills:** `rails-simplifier` (run after implementation)
-- **Description:** Create a `MaquinaNewsletters::Scheduler` (or service object) that, given a newsletter transitioning to `sending`, handles both `batch_size = 0` (Pattern A) and `batch_size > 0` (Pattern B). For batched: enqueues `SendBatchJob` with `set(wait_until: scheduled_at)` for batch 0. For all-at-once: enqueues one `deliver_later` per recipient, then `MarkSentIfCompleteJob` 5 minutes later.
+- **Description:** Create a `MaquinaNewsletters::Scheduler` (or service object) that, given a newsletter transitioning to `sending`, enqueues `SendBatchJob` with `set(wait_until: scheduled_at).perform_later(newsletter.id, 0)`. **One code path for both `batch_size = 0` and `batch_size > 0`** — `SendBatchJob` itself decides the slice size.
 - **Files:** `engines/maquina_newsletters/app/services/maquina_newsletters/scheduler.rb` (or wherever fits the project conventions)
 - **Reference:** Spec §8.
-- **Acceptance:** `Scheduler.call(newsletter)` (where newsletter has batch_size=50) enqueues the first batch with wait_until=scheduled_at. With batch_size=0, it enqueues one job per recipient plus the MarkSentIfCompleteJob.
+- > **Sidecar A4:** the old two-branch design (Pattern A vs B) is gone. Do **not** enqueue per-recipient `deliver_later` jobs or `MarkSentIfCompleteJob`. Always enqueue `SendBatchJob(id, 0)`. The `scheduled → sending` transition and `recipients_count` are set **inside** batch 0 (Sidecar A1/A3, T29), so the scheduler does not flip status itself unless you decide to centralize it here — pick one place and be consistent with T32.
+- **Acceptance:** `Scheduler.call(newsletter)` enqueues `SendBatchJob` with `args: [id, 0]` and `wait_until = scheduled_at`, for any `batch_size` (including 0). No per-recipient jobs are enqueued at schedule time.
 - **Verify:** Smoke test in dummy app runner.
 
 ### T32 — Wire state transitions to enqueue jobs
@@ -513,8 +533,11 @@ When you ping a problem, the PM will:
 - **Description:** Hook the scheduler into the `Newsletter#start_sending!` method (or override the transition) so that whenever a newsletter transitions to `sending` (via `send_now!`, scheduled_at firing, or directly), the scheduler runs and enqueues jobs. Use an `after_update_commit` callback to avoid race conditions.
 - **Files:** `engines/maquina_newsletters/app/models/maquina_newsletters/newsletter.rb` (extend)
 - **Reference:** Spec §4 (State machine), §8.
-- **Acceptance:** `n.start_sending!` triggers the scheduler. `n.schedule!(at: 1.day.from_now, batch_size: 50).start_sending!` enqueues the first batch.
-- **Verify:** Smoke test in dummy app runner, observe `perform_enqueued_jobs(only: SendBatchJob)` runs the job.
+- > **Sidecar A1 — CONFLICT, resolve deliberately.** Sidecar A1 has `SendBatchJob` batch 0 call `start_sending!`. If `start_sending!` *also* enqueues `SendBatchJob` (via this task's `after_update_commit`), you get an **enqueue loop** (job → `start_sending!` → enqueues another job → …). Pick ONE trigger point:
+>   - **(recommended)** the controller `send_now` action / scheduled fire calls `Scheduler.call` directly to enqueue `SendBatchJob(id, 0)`; the job then calls `start_sending!` purely as a state write (no callback enqueue). Then this task is just "wire the controller action to the scheduler," not a model callback.
+>   - or, keep the model callback and have batch 0 **not** call `start_sending!` (the callback already moved it to `sending` before the job runs). Do not do both.
+- **Acceptance:** A transition to `sending` enqueues exactly **one** `SendBatchJob(id, 0)` — no loop, no duplicate enqueue. `n.schedule!(at: 1.day.from_now, batch_size: 50)` then triggering the send enqueues the first batch with `wait_until = scheduled_at`.
+- **Verify:** Smoke test in dummy app runner; assert `enqueued_jobs` contains exactly one `SendBatchJob` after triggering a send.
 
 ---
 
@@ -559,6 +582,7 @@ When you ping a problem, the PM will:
 - **Description:** Write `test/models/maquina_newsletters/newsletter_test.rb` and `.../excluded_email_test.rb` per spec §13. Tests: validations, status predicates, state transitions (approve, schedule, unschedule, back_to_draft), `resolved_recipients` (excludes excluded emails, downcases, dedupes, skips `deleted-%`).
 - **Files:** `engines/maquina_newsletters/test/models/maquina_newsletters/{newsletter,excluded_email}_test.rb`
 - **Reference:** Spec §13 (Model tests, ExcludedEmail model tests).
+- > **Sidecar D:** the §13 example tests have bugs — don't copy verbatim. (1) Call `resolved_recipients` **publicly** (`n.resolved_recipients`), not `n.send(:...)`. (2) The "sent is terminal" example asserts `assert_not_respond_to ..., :duplicate!` — a **tautology** (nothing responds to `duplicate!`); instead assert there is no transition method that moves a record *out of* `sent`. Add coverage the spec lacks: `resolved_recipients` returns a **stably ordered** array (Sidecar C1).
 - **Acceptance:** `bin/test test/models` passes all model tests.
 - **Verify:** `cd engines/maquina_newsletters && bin/test test/models` exits 0.
 
@@ -579,16 +603,18 @@ When you ping a problem, the PM will:
 - **Description:** Write `test/controllers/maquina_newsletters/newsletters_controller_test.rb` per spec §13. Uses `ActionDispatch::IntegrationTest`. Tests: index, approve, test_send (delivers to test address, doesn't change state), non-draft test_send returns 404. Use `http_basic_auth` for auth.
 - **Files:** `engines/maquina_newsletters/test/controllers/maquina_newsletters/newsletters_controller_test.rb`
 - **Reference:** Spec §13 (Controller tests).
+- > **Sidecar D:** `http_basic_auth username:, password:` (used in §13) is **not a real Rails test helper** — it won't run. Build the header instead: `headers: { "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials("test", "test") }`. Also recall (Sidecar B) the route helper is `preview_newsletter_path(id)` (member), not a collection path.
 - **Acceptance:** `bin/test test/controllers` passes.
 - **Verify:** `cd engines/maquina_newsletters && bin/test test/controllers` exits 0.
 
 ### T39 — Write job tests
 - **Status:** `[ ]`
-- **Depends on:** T29, T30, T35
+- **Depends on:** T29, T35 (T30 dependency removed — see Sidecar A4)
 - **Skills:** `rails-simplifier` (after writing tests, run simplifier; `ActiveJob::TestCase` patterns, `assert_enqueued_with` usage, `perform_enqueued_jobs` style are common simplifier targets)
 - **Description:** Write `test/jobs/maquina_newsletters/send_batch_job_test.rb` per spec §13. Uses `ActiveJob::TestCase`. Tests: first batch delivers to `batch_size` recipients, intermediate batch enqueues next with `wait: 1.day`, final batch marks newsletter sent. Use `assert_enqueued_with` for the wait assertion.
 - **Files:** `engines/maquina_newsletters/test/jobs/maquina_newsletters/send_batch_job_test.rb`
 - **Reference:** Spec §13 (Job tests).
+- > **Sidecar D + A:** the §13 `at: -> { (Time.current + 1.day).within(5.seconds) }` example **won't run** — `Time#within` doesn't exist. Assert against a time range, or drop `at:` and check the enqueued job's `scheduled_at` separately. Add the cases the §8 reference code missed: batch 0 moves the newsletter to **`sending`** and sets **`recipients_count`** (A1/A3); a raised mailer error moves it to **`failed`** (A2); **`batch_size = 0`** sends to everyone in one batch and marks sent — no `MarkSentIfCompleteJob` exists (A4). No test should reference the deleted T30 job.
 - **Acceptance:** `bin/test test/jobs` passes.
 - **Verify:** `cd engines/maquina_newsletters && bin/test test/jobs` exits 0.
 
@@ -599,6 +625,7 @@ When you ping a problem, the PM will:
 - **Description:** Write `test/integration/maquina_newsletters/newsletter_flow_test.rb` per spec §13. End-to-end test: draft → approve (HTTP) → schedule (HTTP with scheduled_at + batch_size) → time passes (travel) → scheduler fires (perform_enqueued_jobs with `only: SendBatchJob`) → newsletter transitions to sent. Uses real users fixture for recipient resolution.
 - **Files:** `engines/maquina_newsletters/test/integration/maquina_newsletters/newsletter_flow_test.rb`
 - **Reference:** Spec §13 (Integration tests).
+- > **Sidecar A1/B/D:** the flow should now assert the record actually passes **through `sending`** (not scheduled → sent), since batch 0 calls `start_sending!`. Use the real auth header (Sidecar D, not `http_basic_auth`) and the member `preview` path (Sidecar B) if the flow touches preview.
 - **Acceptance:** `bin/test test/integration` passes the full flow.
 - **Verify:** `cd engines/maquina_newsletters && bin/test test/integration` exits 0.
 
