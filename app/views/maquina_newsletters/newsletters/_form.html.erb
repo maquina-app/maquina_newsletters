@@ -19,7 +19,9 @@
 
   <div data-form-part="group">
     <%= f.label :body, data: { component: "label" } %>
-    <%= f.rich_text_area :body %>
+    <div class="newsletter-editor">
+      <%= f.rich_text_area :body %>
+    </div>
     <% if newsletter.errors[:body].any? %>
       <p data-form-part="error"><%= newsletter.errors[:body].first %></p>
     <% end %>
