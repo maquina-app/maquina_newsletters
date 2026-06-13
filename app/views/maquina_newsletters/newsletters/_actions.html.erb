@@ -5,68 +5,42 @@
 <%# still being prepared. %>
 <div class="flex w-full flex-col gap-4">
   <div class="flex flex-wrap items-end gap-2">
+    <%# Primary/secondary buttons vary by state (the schedule form, for the %>
+    <%# approved state, lives in the card content above — not here). %>
     <% case newsletter.status %>
     <% when "draft" %>
       <%= button_to t(".approve"), newsletter_approval_path(newsletter),
             method: :post, data: { component: "button", variant: "primary" } %>
-
-      <div class="ml-auto">
-        <%= dropdown_menu do |menu| %>
-          <% menu.trigger(variant: :ghost, size: :icon, "aria-label": t(".more_actions")) { icon_for :ellipsis, class: "size-4" } %>
-          <% menu.content(align: :end) do |items| %>
-            <% items.item t(".send_now"), href: newsletter_delivery_path(newsletter), method: :post, icon: :mail,
-                  data: { turbo_confirm: t(".confirm_send_now") } %>
-          <% end %>
-        <% end %>
-      </div>
-
     <% when "approved" %>
-      <%# The schedule form (date + time + batch size) lives in the card content %>
-      <%# above; the footer carries the secondary actions only. %>
       <%= button_to t(".back_to_draft"), newsletter_approval_path(newsletter),
             method: :delete, data: { component: "button", variant: "outline" } %>
-
-      <div class="ml-auto">
-        <%= dropdown_menu do |menu| %>
-          <% menu.trigger(variant: :ghost, size: :icon, "aria-label": t(".more_actions")) { icon_for :ellipsis, class: "size-4" } %>
-          <% menu.content(align: :end) do |items| %>
-            <% items.item t(".send_now"), href: newsletter_delivery_path(newsletter), method: :post, icon: :mail,
-                  data: { turbo_confirm: t(".confirm_send_now") } %>
-          <% end %>
-        <% end %>
-      </div>
-
     <% when "scheduled" %>
       <%= button_to t(".unschedule"), newsletter_schedule_path(newsletter),
             method: :delete, data: { component: "button", variant: "outline" } %>
       <%= button_to t(".back_to_draft"), newsletter_approval_path(newsletter),
             method: :delete, data: { component: "button", variant: "outline" } %>
+    <% when "failed" %>
+      <%= button_to t(".back_to_draft"), newsletter_approval_path(newsletter),
+            method: :delete, data: { component: "button", variant: "primary" } %>
+    <% end %>
 
-      <div class="ml-auto">
-        <%= dropdown_menu do |menu| %>
-          <% menu.trigger(variant: :ghost, size: :icon, "aria-label": t(".more_actions")) { icon_for :ellipsis, class: "size-4" } %>
-          <% menu.content(align: :end) do |items| %>
+    <%# Overflow (⋮) menu — rare/destructive action behind a confirm: Delete %>
+    <%# once failed, otherwise Send now. Present in every actionable state. %>
+    <div class="ml-auto">
+      <%= dropdown_menu do |menu| %>
+        <% menu.trigger(variant: :ghost, size: :icon, "aria-label": t(".more_actions")) { icon_for :ellipsis, class: "size-4" } %>
+        <% menu.content(align: :end) do |items| %>
+          <% if newsletter.failed? %>
+            <% items.item t(".delete"), href: newsletter_path(newsletter), method: :delete,
+                  variant: :destructive, icon: :trash,
+                  data: { turbo_confirm: t(".confirm_delete") } %>
+          <% else %>
             <% items.item t(".send_now"), href: newsletter_delivery_path(newsletter), method: :post, icon: :mail,
                   data: { turbo_confirm: t(".confirm_send_now") } %>
           <% end %>
         <% end %>
-      </div>
-
-    <% when "failed" %>
-      <%= button_to t(".back_to_draft"), newsletter_approval_path(newsletter),
-            method: :delete, data: { component: "button", variant: "primary" } %>
-
-      <div class="ml-auto">
-        <%= dropdown_menu do |menu| %>
-          <% menu.trigger(variant: :ghost, size: :icon, "aria-label": t(".more_actions")) { icon_for :ellipsis, class: "size-4" } %>
-          <% menu.content(align: :end) do |items| %>
-            <% items.item t(".delete"), href: newsletter_path(newsletter), method: :delete,
-                  variant: :destructive, icon: :trash,
-                  data: { turbo_confirm: t(".confirm_delete") } %>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
+      <% end %>
+    </div>
   </div>
 
   <%# Test send — one email to an arbitrary address, ignoring batch/schedule. %>

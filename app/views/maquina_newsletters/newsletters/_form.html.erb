@@ -2,7 +2,9 @@
 <%# form API (spec §5): the gem's form.css styles data-component="input"/ %>
 <%# "label"/"button" and data-form-part="group"/"actions"/"error", so fields %>
 <%# carry only those attributes plus layout utilities — no duplicated styling. %>
-<%= form_with model: newsletter, url: form_url, data: { component: "form" }, class: "space-y-4" do |f| %>
+<%# data-component="form" is `grid gap-6`, so it owns vertical spacing — no %>
+<%# `space-y-*` (that would stack extra margin on top of the grid gap). %>
+<%= form_with model: newsletter, url: form_url, data: { component: "form" } do |f| %>
   <div data-form-part="group">
     <%= f.label :subject, data: { component: "label" } %>
     <%= f.text_field :subject,
