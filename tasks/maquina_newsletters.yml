@@ -8,9 +8,9 @@
 
 spec: specs/maquina_newsletters.html
 date: 2026-06-12
-current_task: T18
+current_task: T19
 total_tasks: 45
-completed_tasks: 17
+completed_tasks: 18
 
 phases:
   - id: 0
@@ -54,7 +54,7 @@ phases:
     name: "Routes, Auth & Controllers"
     status: pending
     tasks:
-      - { id: T18, title: "Define engine routes",                         status: pending, depends_on: [T08] }
+      - { id: T18, title: "Define engine routes",                         status: done, completed_at: "2026-06-12", depends_on: [T08] }
       - { id: T19, title: "Implement ApplicationController",              status: pending, depends_on: [T18] }
       - { id: T20, title: "Implement NewslettersController (CRUD)",       status: pending, depends_on: [T19] }
       - { id: T21, title: "Add state transition actions",                 status: pending, depends_on: [T20] }

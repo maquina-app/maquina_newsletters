@@ -24,7 +24,7 @@
 | 8. Deployment & Documentation | pending | 0 | 3 |
 | **Total** | — | **0** | **45** |
 
-Current task: **none yet** — start with T01.
+Current task: **T19 — Implement ApplicationController**
 
 Tasks marked `[ ]` are pending, `[~]` are in progress, `[x]` are done, `[!]` are blocked.
 
@@ -34,13 +34,19 @@ See `tasks/maquina_newsletters.yml` for the machine-readable status snapshot.
 
 ## Required Skills (load before starting relevant work)
 
-These three skills enforce the project standards. Load them when their domain is touched.
+These three skills are **LLM instruction sets** (not CLI commands) that get loaded into the developer's session as context. Each one teaches a specific way of thinking about code and provides a checklist the dev should follow.
 
-| Skill | When to load | What it enforces |
+**How to "load" a skill:** in the developer's pi session, invoke the skill loading mechanism (the session's tool surface, typically `skill <name>` or the session's slash-command UI) so the skill's `SKILL.md` content becomes part of the dev's context. After loading, the dev reads the skill's instructions and applies them.
+
+> The dev is **NOT** running a CLI like `rails-simplifier ./app/models/foo.rb` or `bin/maquina-ui check`. The skill is loaded as context; the dev then applies its rules to the code by hand.
+
+The three skills in this project:
+
+| Skill | What it is | When the dev loads it |
 |---|---|---|
-| `rails-simplifier` | **After** writing or modifying any model or controller. Also run on the final pass of any feature. | Rich models, CRUD resources, no service objects, Rails 8 idioms, 37signals patterns. |
-| `maquina-ui-standards` | **Before and during** any view, layout, form, partial, or component work. | Correct `maquina_components` usage (partials, helpers, data attributes), Tailwind 4 + `@theme`, accessible forms (inline errors, required/maxlength, autocomplete), shadcn/ui conventions, component catalog reference. |
-| `better-stimulus` | **Before** writing any Stimulus controller. **Not required in v1** (the engine ships no custom Stimulus controllers), but load it the moment a controller is added in v1.x or v2. | Targets/values/outlets, `connect`/`disconnect` lifecycle, teardown patterns, common pitfalls. |
+| `rails-simplifier` | A 37signals-style Ruby on Rails code review checklist (rich models, CRUD resources, no service objects, money as cents, etc.) | **After** writing or modifying any model, controller, mailer, job, or `lib/` Ruby class. Dev loads it, reads the checklist, applies suggestions, reports what was applied. |
+| `maquina-ui-standards` | A `maquina_components` usage guide (partials, helpers, data attributes, Tailwind 4 `@theme`, shadcn/ui conventions) | **Before and during** any view, layout, form, partial, or component work. Dev loads it, references its component catalog (`references/component-catalog.md`), applies maquina_components patterns. |
+| `better-stimulus` | A Stimulus controller pattern guide (targets/values/outlets, `connect`/`disconnect` lifecycle, teardown) | **Before** writing any Stimulus controller. **Not required in v1** (the engine ships no custom Stimulus controllers), but load it the moment a controller is added in v1.x or v2. |
 
 **v1 Stimulus reality:** The engine does not ship any custom Stimulus controllers. Trix is the body editor (no custom JS), Turbo is built-in for navigation/stream updates, and the filter pills / date picker / dropdown menu are all served by `maquina_components` helpers (which ship their own Stimulus controllers internally). If a v1.1 feature ever needs a custom controller (e.g., a "send test to multiple addresses" inline widget), load `better-stimulus` at that point.
 
@@ -351,7 +357,7 @@ When you ping a problem, the PM will:
 ## Phase 4: Routes, Auth & Controllers
 
 ### T18 — Define engine routes
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T08
 - **Skills:** `rails-simplifier` (run after implementation)
 - **Description:** Create `config/routes.rb` per spec §10 (Routes code). `resources :newsletters` with member routes for `test_send`, `approve`, `schedule`, `unschedule`, `back_to_draft`, `send_now`. Collection route for `preview`. Root to `newsletters#index`.
