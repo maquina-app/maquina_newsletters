@@ -9,7 +9,7 @@ a host app's backstage area.
 Add to your Gemfile and bundle:
 
 ```ruby
-gem "maquina_newsletters"
+gem "maquina_newsletters", "~> 1.5"
 ```
 
 Mount the engine (typically under your backstage area):
