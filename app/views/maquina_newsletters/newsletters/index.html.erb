@@ -12,8 +12,7 @@
     </div>
     <%= render "components/card/action" do %>
       <%= link_to "New newsletter", new_newsletter_path,
-            data: { component: "button", variant: "primary" },
-            class: "inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90" %>
+            data: { component: "button", variant: "primary" } %>
     <% end %>
   <% end %>
 
@@ -50,12 +49,10 @@
         <%= render "components/empty/content" do %>
           <% if @status %>
             <%= link_to "Show all", newsletters_path,
-                  data: { component: "button", variant: "outline" },
-                  class: "inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent" %>
+                  data: { component: "button", variant: "outline" } %>
           <% else %>
             <%= link_to "New newsletter", new_newsletter_path,
-                  data: { component: "button", variant: "primary" },
-                  class: "inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90" %>
+                  data: { component: "button", variant: "primary" } %>
           <% end %>
         <% end %>
       <% end %>
