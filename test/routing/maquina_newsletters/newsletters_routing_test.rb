@@ -69,13 +69,6 @@ module MaquinaNewsletters
       )
     end
 
-    test "recognizes GET /newsletters/:newsletter_id/preview" do
-      assert_recognizes(
-        { controller: "maquina_newsletters/newsletters/previews", action: "show", newsletter_id: "1" },
-        eng("/newsletters/1/preview")
-      )
-    end
-
     test "recognizes engine root" do
       assert_recognizes(
         { controller: "maquina_newsletters/newsletters", action: "index" },

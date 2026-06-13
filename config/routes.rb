@@ -10,7 +10,6 @@ MaquinaNewsletters::Engine.routes.draw do
       resource :schedule,      only: %i[create destroy]   # POST=schedule, DELETE=unschedule
       resource :delivery,      only: %i[create]           # POST=send now
       resource :test_delivery, only: %i[create]           # POST=send a test email
-      resource :preview,       only: %i[show]             # GET=preview iframe body
     end
   end
 
