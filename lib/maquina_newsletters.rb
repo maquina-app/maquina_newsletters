@@ -41,5 +41,22 @@ module MaquinaNewsletters
     def recipient_relation
       configuration.recipient_relation
     end
+
+    # Controller integration readers (mirror mission_control-jobs).
+    def base_controller_class
+      configuration.base_controller_class
+    end
+
+    def http_basic_auth_enabled
+      configuration.http_basic_auth_enabled
+    end
+
+    def http_basic_auth_user
+      configuration.http_basic_auth_user
+    end
+
+    def http_basic_auth_password
+      configuration.http_basic_auth_password
+    end
   end
 end
