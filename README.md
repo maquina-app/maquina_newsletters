@@ -126,13 +126,67 @@ Leave it disabled when your base controller already handles auth — don't stack
 
 ## Usage
 
-Visit the mount path (e.g. `/backstage/newsletters`) to draft, approve, schedule,
-test-send, and send newsletters. See `specs/maquina_newsletters.html` for the full
-spec and `specs/maquina_newsletters.sidecar.md` for binding errata.
+Visit the mount path (e.g. `/backstage/newsletters`) to manage newsletters. Each
+issue moves through a small lifecycle, and **scheduling is a single, deliberate
+step** rather than something you set while composing.
+
+### Lifecycle
+
+1. **Draft** — *New / Edit* is content only: a **subject** and the **body**
+   (ActionText + Trix, with image attachments). Saving creates a draft; no send
+   time is set yet.
+2. **Approved** — approve a draft when it's ready to go out.
+3. **Scheduled** — on an approved issue's page you choose **when and how** it
+   sends, then click **Schedule** (details below).
+4. **Sending → Sent** — once scheduled, a background job delivers the issue.
+
+You can step backwards at any point with **Back to draft**, and **Unschedule** an
+issue to return it to *approved*.
+
+### Scheduling (the approve step)
+
+The send time and batching are chosen in **one place**: the schedule form shown on
+an **approved** issue's page. It has three inputs:
+
+- **Date** — a date picker restricted to **today onward** (no past dates).
+- **Time** — a dropdown from **8:00 AM to 8:00 PM** in 30-minute steps.
+- **Batch size** — recipients per batch; **0 = send to everyone at once**. With a
+  positive size the send is split into batches delivered a day apart.
+
+The chosen date + time compose into the issue's `scheduled_at`. If that moment has
+already passed (e.g. today, at an earlier time), it **rolls forward to the next
+30-minute slot** and the confirmation message says so. Because `scheduled_at` is
+only written here, an issue's read-only summary (*Recipients / Scheduled at / Batch
+size / Sent at*) appears once it's scheduled — a draft or approved issue shows no
+phantom schedule.
+
+### Send now and test sends
+
+- **Send now** — an overflow (⋮) action that delivers immediately to all
+  recipients, behind a confirmation. Use it sparingly; the normal path is to
+  schedule.
+- **Send a test** — available while drafting/approving/scheduling: send exactly one
+  email to any address you type, ignoring batch size and schedule. It never changes
+  the issue's state.
+
+### Recipients
+
+Recipients are resolved at send time from the configured model + scope (see
+[Configuration](#configuration)), minus the per-issue exclusion list, then
+downcased, de-duplicated, and sorted for a stable batching order.
 
 ## Contributing
 
-Run the test suite from the engine root: `bin/rails test`.
+While iterating, run the specific test for what you're touching, e.g.
+`bin/rails test test/models/maquina_newsletters/newsletter_test.rb`. Before
+considering a change done, run the full pipeline (style + tests):
+
+```bash
+bin/ci
+```
+
+Style is enforced with [Standard](https://github.com/standardrb/standard) —
+autocorrect with `bin/standardrb --fix`.
 
 ## License
 
