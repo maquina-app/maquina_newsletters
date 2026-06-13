@@ -12,6 +12,23 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag if respond_to?(:csp_meta_tag) %>
+
+    <%# Pull in the host's Tailwind build (with the maquina_components engine %>
+    <%# CSS import + theme variables) so the components are styled, plus the %>
+    <%# importmap JS so their Stimulus controllers are interactive. Each tag %>
+    <%# is guarded so the engine still renders in a host without that stack. %>
+    <% if respond_to?(:stylesheet_link_tag) %>
+      <% begin %>
+        <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+      <% rescue StandardError %>
+      <% end %>
+      <%# Trix toolbar/editor styles for the ActionText body field. %>
+      <% begin %>
+        <%= stylesheet_link_tag "trix", "data-turbo-track": "reload" %>
+      <% rescue StandardError %>
+      <% end %>
+    <% end %>
+    <%= javascript_importmap_tags if respond_to?(:javascript_importmap_tags) %>
   </head>
   <body>
     <main class="container mx-auto px-4 py-8 max-w-4xl">

@@ -18,19 +18,20 @@
   <% end %>
 
   <%= render "components/card/content" do %>
-    <%# Status filter pills (spec §10) — toggle_group_simple with one item per
-        status plus "All". Each item links to the index with a ?status= param;
-        the controller filters on it. %>
-    <div class="mb-4">
-      <%= toggle_group_simple(
-            type: :single,
-            variant: :outline,
-            value: (@status || "all"),
-            items: [{ value: "all", label: "All", href: newsletters_path }] +
-              MaquinaNewsletters::Newsletter::STATUSES.map { |s|
-                { value: s, label: s.humanize, href: newsletters_path(status: s) }
-              }
-          ) %>
+    <%# Status filter pills (spec §10). These navigate (each links to the index
+        with a ?status= param the controller filters on), so they are rendered
+        as links styled with the gem's button data attributes — not a
+        toggle_group, which is a client-side Stimulus selection control with no
+        href navigation. The active filter uses the primary variant. %>
+    <div class="mb-4 flex flex-wrap gap-2">
+      <% filters = [["all", "All", newsletters_path]] +
+            MaquinaNewsletters::Newsletter::STATUSES.map { |s| [s, s.humanize, newsletters_path(status: s)] } %>
+      <% current = @status || "all" %>
+      <% filters.each do |slug, label, href| %>
+        <%= link_to label, href,
+              "aria-current": (slug == current ? "true" : nil),
+              data: { component: "button", variant: (slug == current ? "primary" : "outline"), size: "sm" } %>
+      <% end %>
     </div>
 
     <% if @newsletters.empty? %>
@@ -59,16 +60,19 @@
         <% end %>
       <% end %>
     <% else %>
+      <%# simple_table uses the gem contract: each column is { label:, key: }
+          where key may be a Proc(record) -> value (the value can be component
+          markup, e.g. a rendered badge or link). %>
       <%= simple_table(@newsletters, columns: [
-            { header: "Subject", accessor: ->(n) {
+            { label: "Subject", key: ->(n) {
                 link_to(n.subject, newsletter_path(n), class: "font-medium hover:underline")
               } },
-            { header: "Status", accessor: ->(n) {
+            { label: "Status", key: ->(n) {
                 render("components/badge", variant: status_badge_variant(n)) { n.status.humanize }
               } },
-            { header: "Recipients", accessor: ->(n) { n.recipients_count || "—" } },
-            { header: "Sent at", accessor: ->(n) { n.sent_at ? l(n.sent_at, format: :short) : "—" } },
-            { header: "Created", accessor: ->(n) { l(n.created_at, format: :short) } }
+            { label: "Recipients", key: ->(n) { n.recipients_count || "—" } },
+            { label: "Sent at", key: ->(n) { n.sent_at ? l(n.sent_at, format: :short) : "—" } },
+            { label: "Created", key: ->(n) { l(n.created_at, format: :short) } }
           ]) %>
 
       <%# Pagination (spec §10). Wired once a Pagy instance is available
