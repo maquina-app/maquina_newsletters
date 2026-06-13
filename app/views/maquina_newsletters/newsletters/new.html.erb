@@ -1,13 +1,14 @@
-<% content_for :title, "New newsletter" %>
+<% content_for :title, t("maquina_newsletters.newsletters.new.title") %>
 <% content_for :breadcrumbs do %>
-  <%= breadcrumbs({ "Newsletters" => newsletters_path }, "New") %>
+  <%= breadcrumbs({ t("maquina_newsletters.title") => newsletters_path }, t("maquina_newsletters.newsletters.new.breadcrumb")) %>
 <% end %>
 
+<%# ABSOLUTE i18n keys: the card title/description sit inside a %>
+<%# `render "components/card/header" do` block (lazy `t(".x")` would mis-scope). %>
 <%= render "components/card" do %>
   <%= render "components/card/header" do %>
-    <%= render "components/card/title", text: "New newsletter" %>
-    <%= render "components/card/description",
-          text: "Compose a new newsletter to send to your active users." %>
+    <%= render "components/card/title", text: t("maquina_newsletters.newsletters.new.title") %>
+    <%= render "components/card/description", text: t("maquina_newsletters.newsletters.new.card_description") %>
   <% end %>
   <%= render "components/card/content" do %>
     <%= render "form", newsletter: @newsletter, form_url: newsletters_path %>

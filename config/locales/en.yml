@@ -1,0 +1,110 @@
+en:
+  maquina_newsletters:
+    # Generic section title — layout <title> default and the breadcrumb root.
+    title: "Newsletters"
+
+    # Human labels for the Newsletter status enum (Newsletter::STATUSES).
+    statuses:
+      draft: "Draft"
+      approved: "Approved"
+      scheduled: "Scheduled"
+      sending: "Sending"
+      sent: "Sent"
+      failed: "Failed"
+
+    newsletters:
+      # ---- Views (lazy lookup: t(".key") inside the matching template) ----
+      index:
+        title: "Newsletters"
+        card_description: "Draft, schedule, and send your newsletter campaigns."
+        new: "New newsletter"
+        filter_group: "Filter by status"
+        filter_all: "All"
+        empty_filtered_title: "No %{status} newsletters"
+        empty_title: "No newsletters yet"
+        empty_filtered_description: "Try a different filter."
+        empty_description: "Write your first newsletter to get started."
+        show_all: "Show all"
+        column_subject: "Subject"
+        column_status: "Status"
+        column_recipients: "Recipients"
+        column_sent_at: "Sent at"
+        column_created: "Created"
+      show:
+        edit: "Edit"
+        created_ago_html: "Created %{time} ago"
+        schedule_heading: "Schedule this issue"
+        draft_hint: "This issue is a draft. Approve it to choose when it sends."
+        recipients: "Recipients"
+        scheduled_at: "Scheduled at"
+        batch_size: "Batch size"
+        all_at_once: "All at once"
+        sent_at: "Sent at"
+        preview_title: "Email preview"
+        preview_description: "How the email will render in a recipient's mail client."
+      new:
+        title: "New newsletter"
+        card_description: "Compose a new newsletter to send to your active users."
+        breadcrumb: "New"
+      edit:
+        title: "Edit newsletter"
+        breadcrumb: "Edit"
+      form:
+        subject_placeholder: "Newsletter subject line"
+        update: "Update newsletter"
+        create: "Save as draft"
+        cancel: "Cancel"
+      actions:
+        approve: "Approve"
+        send_now: "Send now"
+        confirm_send_now: "Send this newsletter to all recipients now?"
+        back_to_draft: "Back to draft"
+        unschedule: "Unschedule"
+        delete: "Delete"
+        confirm_delete: "Delete this newsletter permanently?"
+        more_actions: "More actions"
+        test_summary: "Send a test email"
+        test_email_label: "Test email address"
+        test_email_placeholder: "you@example.com"
+        test_submit: "Send test"
+      schedule_form:
+        date: "Date"
+        date_placeholder: "Pick a date"
+        time: "Time"
+        batch_size: "Batch size"
+        batch_size_hint: "0 = send to everyone at once."
+        schedule: "Schedule"
+
+      # ---- Controller flashes (lazy lookup: t(".key") in the action) ----
+      create:
+        created: "Newsletter was created."
+      update:
+        updated: "Newsletter was updated."
+      destroy:
+        deleted: "Newsletter was deleted."
+      approvals:
+        create:
+          approved: "Newsletter approved."
+        destroy:
+          reverted: "Newsletter reverted to draft."
+      deliveries:
+        create:
+          sending: "Newsletter sending now."
+      schedules:
+        create:
+          scheduled: "Newsletter scheduled for %{time}."
+          rolled_forward: "That time had already passed — scheduled for the next available slot, %{time}."
+        destroy:
+          unscheduled: "Newsletter unscheduled."
+      test_deliveries:
+        create:
+          sent: "Test email sent to %{email}."
+          not_found: "Not Found"
+          invalid_email: "Invalid email"
+
+  # Model attribute labels (used by f.label :subject / :body).
+  activerecord:
+    attributes:
+      maquina_newsletters/newsletter:
+        subject: "Subject"
+        body: "Body"

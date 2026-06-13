@@ -17,9 +17,9 @@ module MaquinaNewsletters
 
         notice =
           if requested && at != requested
-            "That time had already passed — scheduled for the next available slot, #{I18n.l(at, format: :short)}."
+            t(".rolled_forward", time: I18n.l(at, format: :short))
           else
-            "Newsletter scheduled for #{I18n.l(at, format: :short)}."
+            t(".scheduled", time: I18n.l(at, format: :short))
           end
         redirect_to(newsletter_path(@newsletter), notice: notice, status: :see_other)
       rescue ArgumentError, ActiveRecord::RecordInvalid => e
@@ -29,7 +29,7 @@ module MaquinaNewsletters
       # DELETE /newsletters/:newsletter_id/schedule
       def destroy
         @newsletter.unschedule!
-        redirect_to(newsletter_path(@newsletter), notice: "Newsletter unscheduled.", status: :see_other)
+        redirect_to(newsletter_path(@newsletter), notice: t(".unscheduled"), status: :see_other)
       end
 
       private

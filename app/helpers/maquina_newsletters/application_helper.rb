@@ -17,6 +17,11 @@ module MaquinaNewsletters
       end
     end
 
+    # Localized display label for a newsletter status (Newsletter::STATUSES).
+    def newsletter_status_label(status)
+      t("maquina_newsletters.statuses.#{status}")
+    end
+
     # Renders a newsletter's rich-text body for display.
     #
     # Action Text attachments backed by Active Storage render through the host's

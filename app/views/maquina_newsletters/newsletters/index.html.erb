@@ -1,17 +1,19 @@
 <%# T25: Index view — list of newsletters with status badges and table %>
 <%# Per spec §10 (UI Screens — Index). Uses the host app's %>
 <%# maquina_components partials (card, badge, empty). %>
-<% content_for :title, "Newsletters" %>
+<%# NOTE: use ABSOLUTE i18n keys here — these strings sit inside %>
+<%# `render "components/..." do` blocks, where lazy `t(".x")` would resolve %>
+<%# against the component partial's path, not this template's. %>
+<% content_for :title, t("maquina_newsletters.newsletters.index.title") %>
 
 <%= render "components/card" do %>
   <%= render "components/card/header", layout: :row do %>
     <div>
-      <%= render "components/card/title", text: "Newsletters" %>
-      <%= render "components/card/description",
-            text: "Draft, schedule, and send your newsletter campaigns." %>
+      <%= render "components/card/title", text: t("maquina_newsletters.newsletters.index.title") %>
+      <%= render "components/card/description", text: t("maquina_newsletters.newsletters.index.card_description") %>
     </div>
     <%= render "components/card/action" do %>
-      <%= link_to "New newsletter", new_newsletter_path,
+      <%= link_to t("maquina_newsletters.newsletters.index.new"), new_newsletter_path,
             data: { component: "button", variant: "primary" } %>
     <% end %>
   <% end %>
@@ -22,9 +24,9 @@
         as links styled with the gem's button data attributes — not a
         toggle_group, which is a client-side Stimulus selection control with no
         href navigation. The active filter uses the primary variant. %>
-    <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
-      <% filters = [["all", "All", newsletters_path]] +
-            MaquinaNewsletters::Newsletter::STATUSES.map { |s| [s, s.humanize, newsletters_path(status: s)] } %>
+    <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="<%= t("maquina_newsletters.newsletters.index.filter_group") %>">
+      <% filters = [["all", t("maquina_newsletters.newsletters.index.filter_all"), newsletters_path]] +
+            MaquinaNewsletters::Newsletter::STATUSES.map { |s| [s, newsletter_status_label(s), newsletters_path(status: s)] } %>
       <% current = @status || "all" %>
       <% filters.each do |slug, label, href| %>
         <%= link_to label, href,
@@ -42,16 +44,16 @@
             </div>
           <% end %>
           <%= render "components/empty/title",
-                text: @status ? "No #{@status.humanize.downcase} newsletters" : "No newsletters yet" %>
+                text: @status ? t("maquina_newsletters.newsletters.index.empty_filtered_title", status: newsletter_status_label(@status).downcase) : t("maquina_newsletters.newsletters.index.empty_title") %>
           <%= render "components/empty/description",
-                text: @status ? "Try a different filter." : "Write your first newsletter to get started." %>
+                text: @status ? t("maquina_newsletters.newsletters.index.empty_filtered_description") : t("maquina_newsletters.newsletters.index.empty_description") %>
         <% end %>
         <%= render "components/empty/content" do %>
           <% if @status %>
-            <%= link_to "Show all", newsletters_path,
+            <%= link_to t("maquina_newsletters.newsletters.index.show_all"), newsletters_path,
                   data: { component: "button", variant: "outline" } %>
           <% else %>
-            <%= link_to "New newsletter", new_newsletter_path,
+            <%= link_to t("maquina_newsletters.newsletters.index.new"), new_newsletter_path,
                   data: { component: "button", variant: "primary" } %>
           <% end %>
         <% end %>
@@ -61,15 +63,15 @@
           where key may be a Proc(record) -> value (the value can be component
           markup, e.g. a rendered badge or link). %>
       <%= simple_table(@newsletters, columns: [
-            { label: "Subject", key: ->(n) {
+            { label: t("maquina_newsletters.newsletters.index.column_subject"), key: ->(n) {
                 link_to(n.subject, newsletter_path(n), class: "font-medium hover:underline")
               } },
-            { label: "Status", key: ->(n) {
-                render("components/badge", variant: status_badge_variant(n)) { n.status.humanize }
+            { label: t("maquina_newsletters.newsletters.index.column_status"), key: ->(n) {
+                render("components/badge", variant: status_badge_variant(n)) { newsletter_status_label(n.status) }
               } },
-            { label: "Recipients", key: ->(n) { n.recipients_count || "—" } },
-            { label: "Sent at", key: ->(n) { n.sent_at ? l(n.sent_at, format: :short) : "—" } },
-            { label: "Created", key: ->(n) { l(n.created_at, format: :short) } }
+            { label: t("maquina_newsletters.newsletters.index.column_recipients"), key: ->(n) { n.recipients_count || "—" } },
+            { label: t("maquina_newsletters.newsletters.index.column_sent_at"), key: ->(n) { n.sent_at ? l(n.sent_at, format: :short) : "—" } },
+            { label: t("maquina_newsletters.newsletters.index.column_created"), key: ->(n) { l(n.created_at, format: :short) } }
           ]) %>
 
       <%# Pagination (spec §10). Wired once a Pagy instance is available

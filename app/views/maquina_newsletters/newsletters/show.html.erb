@@ -1,7 +1,10 @@
 <%# Show view — details card (with actions in the footer) + inline preview %>
+<%# NOTE: use ABSOLUTE i18n keys here — these strings sit inside %>
+<%# `render "components/..." do` blocks, where lazy `t(".x")` would resolve %>
+<%# against the component partial's path, not this template's. %>
 <% content_for :title, @newsletter.subject %>
 <% content_for :breadcrumbs do %>
-  <%= breadcrumbs({ "Newsletters" => newsletters_path }, @newsletter.subject) %>
+  <%= breadcrumbs({ t("maquina_newsletters.title") => newsletters_path }, @newsletter.subject) %>
 <% end %>
 
 <div class="space-y-6">
@@ -11,18 +14,23 @@
     <%= render "components/card/header", layout: :row do %>
       <div>
         <%= render "components/card/title", text: @newsletter.subject %>
-        <%= render "components/card/description" do %>
+        <%# card/title and card/description expose a `text:` API (they render %>
+        <%# `text || content`, NOT a block) — build the markup with capture and %>
+        <%# pass it as `text:`. %>
+        <% status_meta = capture do %>
           <%= render "components/badge", variant: status_badge_variant(@newsletter) do %>
-            <%= @newsletter.status.humanize %>
+            <%= newsletter_status_label(@newsletter.status) %>
           <% end %>
-          <span class="ml-2">Created
-            <time datetime="<%= @newsletter.created_at.iso8601 %>"
-                  title="<%= l(@newsletter.created_at, format: :short) %>"><%= time_ago_in_words(@newsletter.created_at) %> ago</time></span>
+          <span class="ml-2"><%= t("maquina_newsletters.newsletters.show.created_ago_html",
+                time: tag.time(time_ago_in_words(@newsletter.created_at),
+                  datetime: @newsletter.created_at.iso8601,
+                  title: l(@newsletter.created_at, format: :short))) %></span>
         <% end %>
+        <%= render "components/card/description", text: status_meta %>
       </div>
       <% if @newsletter.actionable? %>
         <%= render "components/card/action" do %>
-          <%= link_to "Edit", edit_newsletter_path(@newsletter),
+          <%= link_to t("maquina_newsletters.newsletters.show.edit"), edit_newsletter_path(@newsletter),
                 data: { component: "button", variant: "outline", size: "sm" } %>
         <% end %>
       <% end %>
@@ -32,30 +40,30 @@
       <% if @newsletter.approved? %>
         <%# Set when + how it sends. This is the only place these are chosen, so %>
         <%# the read-only summary below is intentionally omitted while approved. %>
-        <h3 class="mb-3 text-sm font-medium">Schedule this issue</h3>
+        <h3 class="mb-3 text-sm font-medium"><%= t("maquina_newsletters.newsletters.show.schedule_heading") %></h3>
         <%= render "schedule_form", newsletter: @newsletter %>
       <% elsif @newsletter.draft? %>
         <p class="text-sm text-muted-foreground">
-          This issue is a draft. Approve it to choose when it sends.
+          <%= t("maquina_newsletters.newsletters.show.draft_hint") %>
         </p>
       <% else %>
         <%# scheduled / sending / sent / failed — past the scheduling decision, %>
         <%# so the send settings are now informational. %>
         <dl class="grid grid-cols-2 gap-4 text-sm">
           <div>
-            <dt class="font-medium text-muted-foreground">Recipients</dt>
+            <dt class="font-medium text-muted-foreground"><%= t("maquina_newsletters.newsletters.show.recipients") %></dt>
             <dd><%= @newsletter.recipients_count || "—" %></dd>
           </div>
           <div>
-            <dt class="font-medium text-muted-foreground">Scheduled at</dt>
+            <dt class="font-medium text-muted-foreground"><%= t("maquina_newsletters.newsletters.show.scheduled_at") %></dt>
             <dd><%= @newsletter.scheduled_at ? l(@newsletter.scheduled_at, format: :short) : "—" %></dd>
           </div>
           <div>
-            <dt class="font-medium text-muted-foreground">Batch size</dt>
-            <dd><%= @newsletter.batch_size.zero? ? "All at once" : @newsletter.batch_size %></dd>
+            <dt class="font-medium text-muted-foreground"><%= t("maquina_newsletters.newsletters.show.batch_size") %></dt>
+            <dd><%= @newsletter.batch_size.zero? ? t("maquina_newsletters.newsletters.show.all_at_once") : @newsletter.batch_size %></dd>
           </div>
           <div>
-            <dt class="font-medium text-muted-foreground">Sent at</dt>
+            <dt class="font-medium text-muted-foreground"><%= t("maquina_newsletters.newsletters.show.sent_at") %></dt>
             <dd><%= @newsletter.sent_at ? l(@newsletter.sent_at, format: :short) : "—" %></dd>
           </div>
         </dl>
@@ -73,9 +81,8 @@
   <%# constrained to a typical email column width and styled by engine.css. %>
   <%= render "components/card" do %>
     <%= render "components/card/header" do %>
-      <%= render "components/card/title", text: "Email preview" %>
-      <%= render "components/card/description",
-            text: "How the email will render in a recipient's mail client." %>
+      <%= render "components/card/title", text: t("maquina_newsletters.newsletters.show.preview_title") %>
+      <%= render "components/card/description", text: t("maquina_newsletters.newsletters.show.preview_description") %>
     <% end %>
     <%= render "components/card/content" do %>
       <div class="newsletter-prose mx-auto w-full max-w-[600px] rounded border border-border bg-background p-6">

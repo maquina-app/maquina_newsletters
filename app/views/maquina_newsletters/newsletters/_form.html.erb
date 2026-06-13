@@ -11,7 +11,7 @@
           minlength: 1,
           maxlength: 254,
           autocomplete: "off",
-          placeholder: "Newsletter subject line" %>
+          placeholder: t(".subject_placeholder") %>
     <% if newsletter.errors[:subject].any? %>
       <p data-form-part="error"><%= newsletter.errors[:subject].first %></p>
     <% end %>
@@ -28,9 +28,9 @@
   </div>
 
   <div data-form-part="actions">
-    <%= f.submit (newsletter.persisted? ? "Update newsletter" : "Save as draft"),
+    <%= f.submit (newsletter.persisted? ? t(".update") : t(".create")),
           data: { component: "button", variant: "primary" } %>
-    <%= link_to "Cancel", (newsletter.persisted? ? newsletter_path(newsletter) : newsletters_path),
+    <%= link_to t(".cancel"), (newsletter.persisted? ? newsletter_path(newsletter) : newsletters_path),
           data: { component: "button", variant: "outline" } %>
   </div>
 <% end %>

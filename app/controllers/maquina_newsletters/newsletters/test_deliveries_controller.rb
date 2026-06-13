@@ -13,14 +13,14 @@ module MaquinaNewsletters
       # or has failed.
       def create
         unless @newsletter.test_sendable?
-          return render(plain: "Not Found", status: :not_found)
+          return render(plain: t(".not_found"), status: :not_found)
         end
         test_email = params[:test_email].to_s
         if test_email.blank? || !test_email.match?(URI::MailTo::EMAIL_REGEXP)
-          return render(plain: "Invalid email", status: :unprocessable_entity)
+          return render(plain: t(".invalid_email"), status: :unprocessable_entity)
         end
         ::MaquinaNewsletters::NewsletterMailer.issue(@newsletter, test_email).deliver_now
-        redirect_to(newsletter_path(@newsletter), notice: "Test email sent to #{test_email}.", status: :see_other)
+        redirect_to(newsletter_path(@newsletter), notice: t(".sent", email: test_email), status: :see_other)
       end
     end
   end

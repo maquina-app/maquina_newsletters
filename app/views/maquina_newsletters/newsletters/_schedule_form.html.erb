@@ -7,30 +7,30 @@
 <%= form_with url: newsletter_schedule_path(newsletter), method: :post, class: "space-y-4" do |f| %>
   <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
     <div data-form-part="group">
-      <%= label_tag "newsletter_scheduled_on", "Date", data: { component: "label" } %>
+      <%= label_tag "newsletter_scheduled_on", t(".date"), data: { component: "label" } %>
       <%= render "components/date_picker",
             id: "newsletter_scheduled_on",
             selected: newsletter.scheduled_at || Date.current,
             min_date: Date.current,
             input_name: "newsletter[scheduled_on]",
-            placeholder: "Pick a date",
+            placeholder: t(".date_placeholder"),
             required: true %>
     </div>
 
     <div data-form-part="group">
-      <%= label_tag "newsletter_scheduled_time", "Time", data: { component: "label" } %>
+      <%= label_tag "newsletter_scheduled_time", t(".time"), data: { component: "label" } %>
       <%= select_tag "newsletter[scheduled_time]",
             options_for_select(newsletter_time_options, newsletter.scheduled_time || "08:00"),
             data: { component: "select" } %>
     </div>
 
     <div data-form-part="group">
-      <%= label_tag "newsletter_batch_size", "Batch size", data: { component: "label" } %>
+      <%= label_tag "newsletter_batch_size", t(".batch_size"), data: { component: "label" } %>
       <%= number_field_tag "newsletter[batch_size]", newsletter.batch_size,
             min: 0, inputmode: "numeric", data: { component: "input" } %>
-      <p data-form-part="description">0 = send to everyone at once.</p>
+      <p data-form-part="description"><%= t(".batch_size_hint") %></p>
     </div>
   </div>
 
-  <%= f.submit "Schedule", data: { component: "button", variant: "primary" } %>
+  <%= f.submit t(".schedule"), data: { component: "button", variant: "primary" } %>
 <% end %>
