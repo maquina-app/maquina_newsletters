@@ -1,0 +1,15 @@
+<% content_for :title, "Dummy host app" %>
+
+<main class="container mx-auto px-4 py-12 max-w-2xl">
+  <h1 class="text-2xl font-semibold tracking-tight">MaquinaNewsletters — dummy host</h1>
+  <p class="mt-2 text-muted-foreground">
+    This is the engine's test host app. The newsletters backstage is mounted at
+    <code>/backstage/newsletters</code> and is protected by HTTP Basic Auth
+    (development: <code>admin</code> / <code>admin</code>).
+  </p>
+
+  <p class="mt-6">
+    <%= link_to "Open Newsletters →", maquina_newsletters.newsletters_path,
+          data: { component: "button", variant: "primary" } %>
+  </p>
+</main>
