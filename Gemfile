@@ -16,7 +16,7 @@ gem "tailwindcss-rails"
 gem "importmap-rails"
 gem "turbo-rails"
 gem "stimulus-rails"
-gem "maquina-components", path: "../maquina_components"
+gem "maquina-components", "~> 0.4"
 
 # Background job backend for the dummy app so scheduled sends (ActiveJob
 # wait_until jobs) actually run in development. A host app picks its own adapter.

@@ -25,9 +25,19 @@ module MaquinaNewsletters
 
     test "issue produces a multipart email with html and text parts" do
       mail = NewsletterMailer.issue(@newsletter, "test@example.com").message
-      assert_equal "multipart/alternative", mail.mime_type
+      # The dummy host's mailer layout embeds the brand logo as an inline image,
+      # so the top level is multipart/related wrapping the html+text alternative.
+      assert mail.multipart?
       assert_equal "text/html", mail.html_part.mime_type
       assert_equal "text/plain", mail.text_part.mime_type
+    end
+
+    test "issue embeds the brand logo as an inline image referenced by the html" do
+      mail = NewsletterMailer.issue(@newsletter, "test@example.com").message
+      logo = mail.attachments["maquina_logo.png"]
+      assert logo, "expected an inline maquina_logo.png attachment"
+      assert_equal "image/png", logo.mime_type
+      assert_match(/src="cid:#{Regexp.escape(logo.cid)}"/, mail.html_part.body.to_s)
     end
 
     test "html part includes the body" do
