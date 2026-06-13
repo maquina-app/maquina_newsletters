@@ -29,7 +29,7 @@ module MaquinaNewsletters
     def create
       @newsletter = ::MaquinaNewsletters::Newsletter.new(newsletter_params)
       if @newsletter.save
-        redirect_to(newsletter_path(@newsletter), notice: "Newsletter was created.")
+        redirect_to(newsletter_path(@newsletter), notice: "Newsletter was created.", status: :see_other)
       else
         render :new, status: :unprocessable_entity
       end
@@ -46,7 +46,7 @@ module MaquinaNewsletters
     # PATCH/PUT /backstage/newsletters/newsletters/:id
     def update
       if @newsletter.update(newsletter_params)
-        redirect_to(newsletter_path(@newsletter), notice: "Newsletter was updated.")
+        redirect_to(newsletter_path(@newsletter), notice: "Newsletter was updated.", status: :see_other)
       else
         render :edit, status: :unprocessable_entity
       end
@@ -55,7 +55,7 @@ module MaquinaNewsletters
     # DELETE /backstage/newsletters/newsletters/:id
     def destroy
       @newsletter.destroy
-      redirect_to(newsletters_path, notice: "Newsletter was deleted.")
+      redirect_to(newsletters_path, notice: "Newsletter was deleted.", status: :see_other)
     end
 
     private

@@ -20,6 +20,15 @@ module MaquinaNewsletters
     def sent?      = status == "sent"
     def failed?    = status == "failed"
 
+    # Has at least one state-transition action available (drives whether the
+    # show page renders an actions footer at all). sending/sent are terminal
+    # for the UI — nothing to do but watch.
+    def actionable? = !(sending? || sent?)
+
+    # A test email may be sent while the newsletter is still being prepared,
+    # but not once it is sending/sent or has failed.
+    def test_sendable? = draft? || approved? || scheduled?
+
     # state transitions (called by controllers / jobs)
     def approve!;       update!(status: "approved"); end
     def schedule!(at:, batch_size:); update!(status: "scheduled", scheduled_at: at, batch_size: batch_size); end

@@ -9,7 +9,7 @@ module MaquinaNewsletters
       def create
         @newsletter.start_sending!
         ::MaquinaNewsletters::Scheduler.call(@newsletter)
-        redirect_to(newsletter_path(@newsletter), notice: "Newsletter sending now.")
+        redirect_to(newsletter_path(@newsletter), notice: "Newsletter sending now.", status: :see_other)
       end
     end
   end

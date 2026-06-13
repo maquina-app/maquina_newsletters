@@ -6,8 +6,13 @@ module MaquinaNewsletters
       include NewsletterScoped
 
       # POST /newsletters/:newsletter_id/test_delivery
+      #
+      # A test send delivers exactly one email to an arbitrary typed address,
+      # ignoring batch size and schedule. Allowed while the newsletter is still
+      # being prepared (draft/approved/scheduled); not once it is sending/sent
+      # or has failed.
       def create
-        unless @newsletter.draft?
+        unless @newsletter.test_sendable?
           return render(plain: "Not Found", status: :not_found)
         end
         test_email = params[:test_email].to_s
@@ -15,7 +20,7 @@ module MaquinaNewsletters
           return render(plain: "Invalid email", status: :unprocessable_entity)
         end
         ::MaquinaNewsletters::NewsletterMailer.issue(@newsletter, test_email).deliver_now
-        redirect_to(newsletter_path(@newsletter), notice: "Test email sent to #{test_email}.")
+        redirect_to(newsletter_path(@newsletter), notice: "Test email sent to #{test_email}.", status: :see_other)
       end
     end
   end
