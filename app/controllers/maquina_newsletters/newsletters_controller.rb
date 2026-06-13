@@ -65,7 +65,9 @@ module MaquinaNewsletters
     end
 
     def newsletter_params
-      params.expect(newsletter: [:subject, :body, :scheduled_on, :scheduled_time, :batch_size])
+      # Composing an issue is about content; send timing and batching are set at
+      # the schedule step (see Newsletters::SchedulesController).
+      params.expect(newsletter: [:subject, :body])
     end
   end
 end

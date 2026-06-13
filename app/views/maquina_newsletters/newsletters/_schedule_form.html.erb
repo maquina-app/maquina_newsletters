@@ -1,0 +1,32 @@
+<%# Schedule action (approved state): the single place send timing and batching %>
+<%# are chosen. Posts to the schedule resource, which composes scheduled_at from %>
+<%# the date + time and transitions the issue to "scheduled". %>
+<%= form_with url: newsletter_schedule_path(newsletter), method: :post,
+      data: { component: "form" }, class: "space-y-4" do |f| %>
+  <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+    <div data-form-part="group">
+      <%= label_tag "newsletter_scheduled_on", "Date", data: { component: "label" } %>
+      <%= render "components/date_picker",
+            selected: newsletter.scheduled_at || Date.current,
+            input_name: "newsletter[scheduled_on]",
+            placeholder: "Pick a date",
+            required: true %>
+    </div>
+
+    <div data-form-part="group">
+      <%= label_tag "newsletter_scheduled_time", "Time", data: { component: "label" } %>
+      <%= select_tag "newsletter[scheduled_time]",
+            options_for_select(newsletter_time_options, newsletter.scheduled_time || "08:00"),
+            data: { component: "select" } %>
+    </div>
+
+    <div data-form-part="group">
+      <%= label_tag "newsletter_batch_size", "Batch size", data: { component: "label" } %>
+      <%= number_field_tag "newsletter[batch_size]", newsletter.batch_size,
+            min: 0, inputmode: "numeric", data: { component: "input" } %>
+      <p data-form-part="description">0 = send to everyone at once.</p>
+    </div>
+  </div>
+
+  <%= f.submit "Schedule", data: { component: "button", variant: "primary" } %>
+<% end %>

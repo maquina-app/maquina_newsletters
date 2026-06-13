@@ -27,24 +27,37 @@
     <% end %>
 
     <%= render "components/card/content" do %>
-      <dl class="grid grid-cols-2 gap-4 text-sm">
-        <div>
-          <dt class="font-medium text-muted-foreground">Recipients</dt>
-          <dd><%= @newsletter.recipients_count || "—" %></dd>
-        </div>
-        <div>
-          <dt class="font-medium text-muted-foreground">Scheduled at</dt>
-          <dd><%= @newsletter.scheduled_at ? l(@newsletter.scheduled_at, format: :short) : "—" %></dd>
-        </div>
-        <div>
-          <dt class="font-medium text-muted-foreground">Batch size</dt>
-          <dd><%= @newsletter.batch_size.zero? ? "All at once" : @newsletter.batch_size %></dd>
-        </div>
-        <div>
-          <dt class="font-medium text-muted-foreground">Sent at</dt>
-          <dd><%= @newsletter.sent_at ? l(@newsletter.sent_at, format: :short) : "—" %></dd>
-        </div>
-      </dl>
+      <% if @newsletter.approved? %>
+        <%# Set when + how it sends. This is the only place these are chosen, so %>
+        <%# the read-only summary below is intentionally omitted while approved. %>
+        <h3 class="mb-3 text-sm font-medium">Schedule this issue</h3>
+        <%= render "schedule_form", newsletter: @newsletter %>
+      <% elsif @newsletter.draft? %>
+        <p class="text-sm text-muted-foreground">
+          This issue is a draft. Approve it to choose when it sends.
+        </p>
+      <% else %>
+        <%# scheduled / sending / sent / failed — past the scheduling decision, %>
+        <%# so the send settings are now informational. %>
+        <dl class="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <dt class="font-medium text-muted-foreground">Recipients</dt>
+            <dd><%= @newsletter.recipients_count || "—" %></dd>
+          </div>
+          <div>
+            <dt class="font-medium text-muted-foreground">Scheduled at</dt>
+            <dd><%= @newsletter.scheduled_at ? l(@newsletter.scheduled_at, format: :short) : "—" %></dd>
+          </div>
+          <div>
+            <dt class="font-medium text-muted-foreground">Batch size</dt>
+            <dd><%= @newsletter.batch_size.zero? ? "All at once" : @newsletter.batch_size %></dd>
+          </div>
+          <div>
+            <dt class="font-medium text-muted-foreground">Sent at</dt>
+            <dd><%= @newsletter.sent_at ? l(@newsletter.sent_at, format: :short) : "—" %></dd>
+          </div>
+        </dl>
+      <% end %>
     <% end %>
 
     <% if @newsletter.actionable? %>

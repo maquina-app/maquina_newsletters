@@ -21,28 +21,8 @@
       </div>
 
     <% when "approved" %>
-      <%# Inline schedule: pick a date and time, then schedule. Any approved %>
-      <%# newsletter can be scheduled even if it had no stored time. %>
-      <%= form_with url: newsletter_schedule_path(newsletter), method: :post,
-            data: { component: "form" }, class: "flex flex-wrap items-end gap-3" do |f| %>
-        <div data-form-part="group">
-          <%= label_tag "newsletter_scheduled_on", "Send on", data: { component: "label" } %>
-          <%= render "components/date_picker",
-                selected: newsletter.scheduled_at || Date.current,
-                input_name: "newsletter[scheduled_on]",
-                placeholder: "Pick a date",
-                required: true %>
-        </div>
-        <div data-form-part="group">
-          <%= label_tag "newsletter_scheduled_time", "At", data: { component: "label" } %>
-          <%= select_tag "newsletter[scheduled_time]",
-                options_for_select(newsletter_time_options, newsletter.scheduled_time || "08:00"),
-                data: { component: "select" } %>
-        </div>
-        <%= hidden_field_tag "newsletter[batch_size]", newsletter.batch_size %>
-        <%= f.submit "Schedule", data: { component: "button", variant: "primary" } %>
-      <% end %>
-
+      <%# The schedule form (date + time + batch size) lives in the card content %>
+      <%# above; the footer carries the secondary actions only. %>
       <%= button_to "Back to draft", newsletter_approval_path(newsletter),
             method: :delete, data: { component: "button", variant: "outline" } %>
 
