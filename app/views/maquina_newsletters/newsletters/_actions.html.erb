@@ -75,9 +75,11 @@
       <summary class="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
         Send a test email
       </summary>
+      <%# No data-component="form" here: that makes the form a grid and stretches %>
+      <%# the input/button full-width. A plain flex row keeps them compact. %>
       <%= form_with url: newsletter_test_delivery_path(newsletter), method: :post,
-            data: { component: "form" }, class: "mt-3 flex flex-wrap items-end gap-2" do |f| %>
-        <div data-form-part="group" class="flex-1">
+            class: "mt-3 flex flex-wrap items-end gap-2" do |f| %>
+        <div data-form-part="group" class="w-full sm:w-80">
           <%= label_tag "test_email", "Test email address", data: { component: "label" } %>
           <%= email_field_tag "test_email", nil,
                 data: { component: "input" }, required: true,

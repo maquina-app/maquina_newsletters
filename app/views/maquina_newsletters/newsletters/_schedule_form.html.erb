@@ -28,5 +28,9 @@
     </div>
   </div>
 
-  <%= f.submit "Schedule", data: { component: "button", variant: "primary" } %>
+  <%# Wrap in actions so the button is content-width, not stretched to fill the %>
+  <%# form grid (data-component="form" lays children out in a grid). %>
+  <div data-form-part="actions">
+    <%= f.submit "Schedule", data: { component: "button", variant: "primary" } %>
+  </div>
 <% end %>
