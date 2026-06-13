@@ -64,7 +64,7 @@
     <% end %>
     <%= render "components/card/content" do %>
       <div class="newsletter-prose mx-auto w-full max-w-[600px] rounded border border-border bg-background p-6">
-        <%= @newsletter.body %>
+        <%= newsletter_body(@newsletter) %>
       </div>
     <% end %>
   <% end %>

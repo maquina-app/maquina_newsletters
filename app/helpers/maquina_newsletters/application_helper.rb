@@ -17,6 +17,28 @@ module MaquinaNewsletters
       end
     end
 
+    # Renders a newsletter's rich-text body for display.
+    #
+    # Action Text attachments backed by Active Storage render through the host's
+    # active_storage/blobs/_blob partial, which calls
+    # `image_tag blob.representation(...)`. That resolves the variant into a URL
+    # via `polymorphic_url`, which only works against a route set that defines
+    # the rails_blob/representation routes — the HOST application's. During a
+    # request Action Text renders content with the *current* controller's view
+    # context as its renderer; because this engine is `isolate_namespace`d that
+    # context uses the ENGINE's route set, where those routes don't exist, so
+    # the render raises "Can't resolve image into URL: undefined method
+    # 'to_model'".
+    #
+    # Action Text's own `action_controller_renderer` is built on a bare
+    # ActionController::Base, whose routes are the application's. Rendering the
+    # body through it makes attachment URLs resolve correctly.
+    def newsletter_body(newsletter)
+      ActionText::Content.with_renderer(ActionText::Content.action_controller_renderer) do
+        newsletter.body.to_s.html_safe
+      end
+    end
+
     # Fallback icon renderer for the engine's own views. The host app
     # (recuerd0 + maquina_components) normally provides a richer `icon_for`
     # via MaquinaComponents::IconsHelper; this placeholder is only used when
