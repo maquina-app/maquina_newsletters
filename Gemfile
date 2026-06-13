@@ -18,6 +18,10 @@ gem "turbo-rails"
 gem "stimulus-rails"
 gem "maquina-components", path: "../maquina_components"
 
+# Background job backend for the dummy app so scheduled sends (ActiveJob
+# wait_until jobs) actually run in development. A host app picks its own adapter.
+gem "solid_queue"
+
 # Active Storage image variants: Trix-uploaded images render through
 # blob.representation in the host's active_storage/blobs/_blob partial, which
 # needs a variant processor + a system image library (libvips by default, or

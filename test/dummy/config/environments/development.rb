@@ -39,6 +39,12 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
+  # Run background jobs (including the engine's scheduled SendBatchJob) on Solid
+  # Queue, backed by the primary database. The worker runs in-process via the
+  # Puma plugin (see config/puma.rb), so `bin/rails server` is enough to fire
+  # scheduled/wait_until jobs. Tests keep the in-memory :test adapter.
+  config.active_job.queue_adapter = :solid_queue
+
   # Preview sent newsletters in the browser via letter_opener instead of
   # delivering for real. Opens each message in a new tab on delivery.
   config.action_mailer.delivery_method = :letter_opener

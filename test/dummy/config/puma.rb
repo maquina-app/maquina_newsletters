@@ -15,3 +15,7 @@ port ENV.fetch("PORT", 3000)
 
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
+
+# Run Solid Queue in the Puma process (development) so scheduled sends fire
+# without a separate worker. Skipped in test (the suite uses the :test adapter).
+plugin :solid_queue unless ::Rails.env.test?
