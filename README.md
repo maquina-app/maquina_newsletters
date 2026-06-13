@@ -18,6 +18,55 @@ Mount the engine (typically under your backstage area):
 mount MaquinaNewsletters::Engine => "/backstage/newsletters"
 ```
 
+The bundled installer wires up the rest:
+
+```bash
+bin/rails generate maquina_newsletters:install
+bin/rails db:migrate
+```
+
+### Requirements
+
+The newsletter body is an **Action Text** rich-text field with **Active Storage**
+image attachments, so the host app must have both set up (the installer runs
+`active_storage:install` / `action_text:install` if they aren't already):
+
+```bash
+bin/rails active_storage:install
+bin/rails action_text:install
+```
+
+**Image processing.** Images embedded in a newsletter are rendered through
+`blob.representation(...)`, which resizes a variant. This requires the
+[`image_processing`](https://github.com/janko/image_processing) gem **and** a
+system image library — [libvips](https://www.libvips.org) (recommended) or
+ImageMagick. Without it the `/rails/active_storage/representations/...` endpoint
+returns **500** and images won't display.
+
+```ruby
+# Gemfile
+gem "image_processing", "~> 1.2"
+```
+
+```bash
+# macOS
+brew install vips        # or: brew install imagemagick
+
+# Debian/Ubuntu
+apt-get install libvips  # or: apt-get install imagemagick
+```
+
+**Email image URLs.** For images to display in *delivered* emails the URLs must
+be absolute, so set a default host for the mailer:
+
+```ruby
+# config/environments/production.rb
+config.action_mailer.default_url_options = { host: "newsletters.example.com" }
+```
+
+On the web (the in-app preview) the engine uses the current request's host
+automatically; in emails it uses this `default_url_options` host.
+
 ## Configuration
 
 Configure the engine in an initializer:
