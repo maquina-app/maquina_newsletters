@@ -1,0 +1,63 @@
+# MaquinaNewsletters — Engine Notes
+
+This file follows the same convention as the parent recuerd0-deploy repo's `CLAUDE.md`: it's a context-loading document for future Claude Code (or other agent) sessions that pick up work in this engine.
+
+## What This Repo Is
+
+A **mountable Rails 8 engine** that provides newsletter drafting, approval, scheduling, and batched sending for any host Rails app. See `specs/maquina_newsletters.html` for the full 15-section spec (source of truth) and `tasks/maquina_newsletters.md` for the 45-task implementation plan.
+
+Mount path: `/backstage/newsletters`. Theming: assumed from the host app's `maquina_components` setup (no vendored theme). Tests: minitest + fixtures, no mocks/stubs.
+
+## Conventions
+
+- All `require` statements use `frozen_string_literal: true` magic comment at the top.
+- All classes are namespaced under `MaquinaNewsletters::`.
+- All test files wrap test classes in `module MaquinaNewsletters` to avoid collisions with the host app / dummy app.
+- `lib/`, `app/`, `config/`, `db/` follow the standard Rails engine layout.
+- `test/dummy/` is the dummy app — a minimal Rails app that hosts the engine for tests.
+
+## Commands
+
+> **CRITICAL:** All `bin/rails` commands must be run from the **engine root directory** (not from `test/dummy/`). The engine's `bin/rails` is special — it sets `APP_PATH` to `test/dummy/config/application` and `ENGINE_PATH` to `lib/maquina_newsletters/engine`. Running from `test/dummy/` is a different invocation and the engine migrations won't be picked up correctly.
+
+```bash
+# Run all tests (from engine root)
+bin/rails test
+
+# Run a specific test file
+bin/rails test test/models/maquina_newsletters/newsletter_test.rb
+
+# Run a specific test by line number
+bin/rails test test/models/maquina_newsletters/newsletter_test.rb:6
+
+# Open a console in the dummy app
+bin/rails console
+
+# Create / migrate the dummy app's database (from engine root)
+bin/rails db:create
+bin/rails db:migrate
+bin/rails db:migrate RAILS_ENV=test
+
+# Build the gem
+gem build
+```
+
+## Context management
+
+When the PM tells you to "clear your context" or "compact", the correct command is:
+
+```
+/compact
+```
+
+Not `/new` (which starts a brand new session and loses identity). `/compact` summarizes the old context while keeping the same session, so role continuity is preserved.
+
+**The PM will not send the command in a message.** They will ASK you to run it (because a message containing a command is just text — you have to actually execute it in your session). When they ask, run `/compact` in your session, then send them a confirmation ping via intercom. The PM will then send the re-fill in a new message.
+
+## Gotchas
+
+- **Run `bin/rails` from the engine root, not from `test/dummy/`** — The engine's `bin/rails` is wired to load the engine AND the dummy app together. Running from `test/dummy/` works for some things (like `bin/rails console`) but `db:migrate` from the wrong directory silently produces a half-broken state (migrations marked "up" in `schema_migrations` but tables not actually created). // T09
+- **Engine migrations auto-register — do NOT append them manually** — A mounted `Rails::Engine` is automatically part of `Rails.application.migration_railties`, so `db:migrate` (dummy app or host) already finds the engine's `db/migrate/`. Adding an `initializer "...append_migrations"` that pushes the path into `app.config.paths["db/migrate"]` registers it twice and raises `ActiveRecord::DuplicateMigrationNameError`. Host apps that want to copy migrations in can run `bin/rails railties:install:migrations`. (Earlier notes here claimed the initializer was required — that was wrong and caused the duplicate-migration error.) // T09
+- **Do NOT manually require engine lib in the dummy app or test_helper** — The engine is declared via `gemspec` in the root Gemfile, so `Bundler.require` (run when the dummy app boots) loads `maquina_newsletters` and all of its `lib/` code. `test_helper.rb` only needs `require_relative "dummy/config/environment"`. Avoid hardcoded absolute-path requires (machine-specific) and `Dir.glob("../lib/...")` (relative to CWD, silently matches nothing). // T06
+- **The dummy app has no Gemfile of its own** — It is loaded through the engine's root Gemfile/bundle. Do not add `test/dummy/Gemfile`, `test/dummy/Gemfile.lock`, `test/dummy/.bundle`, or `test/dummy/vendor/` — a separate dummy bundle can pin a different Rails version than the engine and shadow the real one. // T09
+- **Controller tests need `@routes = Engine.routes`** — Route helpers in controller/integration tests resolve against the dummy app by default, not the engine. Must set `@routes = Engine.routes` in the setup block to make route helpers work correctly. // T05

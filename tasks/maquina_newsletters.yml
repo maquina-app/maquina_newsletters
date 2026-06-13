@@ -1,0 +1,121 @@
+# MaquinaNewsletters — Progress Tracker (machine-readable)
+# Mirror of tasks/maquina_newsletters.md. Update status as work progresses.
+# Status values: pending | in_progress | done | blocked
+#
+# To mark a task as in_progress, change `pending` to `in_progress` and set
+# `started_at` to today's date. To mark it done, change to `done` and set
+# `completed_at`. To mark it blocked, set `blocked` and add a `blocker` note.
+
+spec: specs/maquina_newsletters.html
+date: 2026-06-12
+current_task: T10
+total_tasks: 45
+completed_tasks: 8
+
+phases:
+  - id: 0
+    name: "Engine Skeleton"
+    status: done
+    tasks:
+      - { id: T01, title: "Initialize the engine gem",                    status: pending, depends_on: [] }
+      - { id: T02, title: "Configure the gemspec",                        status: done, completed_at: "2026-06-12", depends_on: [T01] }
+      - { id: T03, title: "Set up the dummy app's User model",            status: done, completed_at: "2026-06-12", depends_on: [T01] }
+      - { id: T04, title: "Mount the engine in the dummy app's routes",   status: done, completed_at: "2026-06-12", depends_on: [T01] }
+      - { id: T05, title: "Set up the test baseline",                     status: done, completed_at: "2026-06-12", depends_on: [T01, T03] }
+
+  - id: 1
+    name: "Configuration & Engine"
+    status: done
+    tasks:
+      - { id: T06, title: "Implement the Configuration class",            status: done, completed_at: "2026-06-12", depends_on: [T01] }
+      - { id: T07, title: "Implement the main entry point",               status: done, completed_at: "2026-06-12", depends_on: [T06] }
+      - { id: T08, title: "Implement the Engine class",                   status: done, completed_at: "2026-06-12", depends_on: [T07] }
+
+  - id: 2
+    name: "Database & Models"
+    status: pending
+    tasks:
+      - { id: T09, title: "Create the newsletters migration",             status: done, completed_at: "2026-06-12", depends_on: [T08] }
+      - { id: T10, title: "Create the excluded_emails migration",         status: pending, depends_on: [T09] }
+      - { id: T11, title: "Implement the Newsletter model",               status: pending, depends_on: [T09] }
+      - { id: T12, title: "Implement the ExcludedEmail model",            status: pending, depends_on: [T10] }
+      - { id: T13, title: "Add ActionText to Newsletter",                 status: pending, depends_on: [T11] }
+      - { id: T14, title: "Implement resolved_recipients",                status: pending, depends_on: [T11, T12] }
+
+  - id: 3
+    name: "Mailer & Email Rendering"
+    status: pending
+    tasks:
+      - { id: T15, title: "Implement the engine's ApplicationMailer",     status: pending, depends_on: [T08] }
+      - { id: T16, title: "Implement NewsletterMailer",                   status: pending, depends_on: [T15] }
+      - { id: T17, title: "Create the mailer views (HTML + text)",        status: pending, depends_on: [T16] }
+
+  - id: 4
+    name: "Routes, Auth & Controllers"
+    status: pending
+    tasks:
+      - { id: T18, title: "Define engine routes",                         status: pending, depends_on: [T08] }
+      - { id: T19, title: "Implement ApplicationController",              status: pending, depends_on: [T18] }
+      - { id: T20, title: "Implement NewslettersController (CRUD)",       status: pending, depends_on: [T19] }
+      - { id: T21, title: "Add state transition actions",                 status: pending, depends_on: [T20] }
+      - { id: T22, title: "Add test_send action",                         status: pending, depends_on: [T20] }
+      - { id: T23, title: "Create PreviewsController",                    status: pending, depends_on: [T17, T19] }
+
+  - id: 5
+    name: "UI Views (Hotwire + maquina_components)"
+    status: pending
+    tasks:
+      - { id: T24, title: "Set up the engine layout",                     status: pending, depends_on: [T20] }
+      - { id: T25, title: "Build the index view",                         status: pending, depends_on: [T24] }
+      - { id: T26, title: "Build the new/edit form",                      status: pending, depends_on: [T24] }
+      - { id: T27, title: "Build the show view",                          status: pending, depends_on: [T24] }
+      - { id: T28, title: "Build the preview iframe view",                status: pending, depends_on: [T23] }
+
+  - id: 6
+    name: "Scheduling & Batching"
+    status: pending
+    tasks:
+      - { id: T29, title: "Create the SendBatchJob",                      status: pending, depends_on: [T11, T14] }
+      - { id: T30, title: "Create the MarkSentIfCompleteJob",             status: pending, depends_on: [T11] }
+      - { id: T31, title: "Implement the scheduler",                      status: pending, depends_on: [T29, T30] }
+      - { id: T32, title: "Wire state transitions to enqueue jobs",       status: pending, depends_on: [T31] }
+
+  - id: 7
+    name: "Test Suite (minitest)"
+    status: pending
+    tasks:
+      - { id: T33, title: "Set up the test_helper.rb",                   status: pending, depends_on: [T05] }
+      - { id: T34, title: "Configure the dummy app's test environment",   status: pending, depends_on: [T33] }
+      - { id: T35, title: "Create fixtures",                              status: pending, depends_on: [T33] }
+      - { id: T36, title: "Write model tests",                            status: pending, depends_on: [T35] }
+      - { id: T37, title: "Write mailer tests",                           status: pending, depends_on: [T17, T35] }
+      - { id: T38, title: "Write controller tests",                       status: pending, depends_on: [T22, T35] }
+      - { id: T39, title: "Write job tests",                              status: pending, depends_on: [T29, T30, T35] }
+      - { id: T40, title: "Write integration tests",                      status: pending, depends_on: [T35] }
+      - { id: T41, title: "Run the full test suite",                      status: pending, depends_on: [T36, T37, T38, T39, T40] }
+
+  - id: 8
+    name: "Deployment & Documentation"
+    status: pending
+    tasks:
+      - { id: T42, title: "Write the engine README",                      status: pending, depends_on: [T32] }
+      - { id: T43, title: "Document the migration version strategy",      status: pending, depends_on: [T09, T10] }
+      - { id: T44, title: "Final pass with rails-simplifier",             status: pending, depends_on: [T41] }
+      - { id: T45, title: "Final pass with maquina-ui-standards checklist",status: pending, depends_on: [T44] }
+
+skills_required:
+  rails-simplifier:
+    description: "Rails 8 idiom review; rich models, CRUD resources, no service objects"
+    applies_to_tasks: [T06, T07, T08, T11, T12, T14, T15, T16, T18, T19, T20, T21, T22, T23, T29, T30, T31, T32, T36, T37, T38, T39, T40, T41, T44]
+  maquina-ui-standards:
+    description: "maquina_components partials, helpers, data attributes; Tailwind 4 + @theme"
+    applies_to_tasks: [T24, T25, T26, T27, T45]
+  better-stimulus:
+    description: "Stimulus controller patterns (targets, values, lifecycle, teardown)"
+    applies_to_tasks: []  # none in v1; available for v1.1+ custom controllers
+
+blocked:
+  - task_id: null
+    blocker: null
+
+next_action: "Start T01 — Initialize the engine gem. Run: rails plugin new engines/maquina_newsletters --mountable --skip-test --database=sqlite3"
