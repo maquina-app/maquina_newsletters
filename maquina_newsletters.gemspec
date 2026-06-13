@@ -10,6 +10,9 @@ Gem::Specification.new do |spec|
   spec.description = "MaquinaNewsletters is a Rails engine that provides functionality for creating, scheduling, and managing newsletter emails. It includes email templates, recipient management, and integration with ActiveStorage for assets. Built with Rails 8 and following best practices for email automation."
   spec.license = "MIT"
 
+  # Rails 8 requires Ruby 3.2+.
+  spec.required_ruby_version = ">= 3.2.0"
+
   # Allow pushing to GitHub for development
   spec.metadata["allowed_push_host"] = "https://rubygems.org"
 
