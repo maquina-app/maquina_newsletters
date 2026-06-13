@@ -1,13 +1,16 @@
 <%# Schedule action (approved state): the single place send timing and batching %>
 <%# are chosen. Posts to the schedule resource, which composes scheduled_at from %>
 <%# the date + time and transitions the issue to "scheduled". %>
-<%= form_with url: newsletter_schedule_path(newsletter), method: :post,
-      data: { component: "form" }, class: "space-y-4" do |f| %>
+<%# No data-component="form": that lays the form out as a grid (gap-6) and %>
+<%# stretches its direct children, which both spaced the button away and made %>
+<%# it full-width. A plain block + space-y keeps the button attached and sized. %>
+<%= form_with url: newsletter_schedule_path(newsletter), method: :post, class: "space-y-4" do |f| %>
   <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
     <div data-form-part="group">
       <%= label_tag "newsletter_scheduled_on", "Date", data: { component: "label" } %>
       <%= render "components/date_picker",
             selected: newsletter.scheduled_at || Date.current,
+            min_date: Date.current,
             input_name: "newsletter[scheduled_on]",
             placeholder: "Pick a date",
             required: true %>
@@ -28,9 +31,5 @@
     </div>
   </div>
 
-  <%# Wrap in actions so the button is content-width, not stretched to fill the %>
-  <%# form grid (data-component="form" lays children out in a grid). %>
-  <div data-form-part="actions">
-    <%= f.submit "Schedule", data: { component: "button", variant: "primary" } %>
-  </div>
+  <%= f.submit "Schedule", data: { component: "button", variant: "primary" } %>
 <% end %>

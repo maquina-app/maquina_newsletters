@@ -28,6 +28,21 @@ module MaquinaNewsletters
         assert_equal scheduled.strftime("%Y-%m-%d %H:%M"), n.scheduled_at.strftime("%Y-%m-%d %H:%M")
       end
 
+      test "scheduling a time that has already passed rolls forward to a future slot" do
+        n = ::MaquinaNewsletters::Newsletter.create!(subject: "X", body: "<h1>Y</h1>")
+        n.approve!
+        past = 2.hours.ago
+        post "/backstage/newsletters/newsletters/#{n.id}/schedule", headers: @auth_headers,
+             params: { newsletter: { scheduled_on: past.to_date.iso8601,
+                                     scheduled_time: past.strftime("%H:%M"),
+                                     batch_size: 0 } }
+        assert_response :redirect
+        n.reload
+        assert n.scheduled?
+        assert n.scheduled_at > Time.current, "past time should roll forward to a future slot"
+        assert_match(/next available slot/i, flash[:notice])
+      end
+
       test "DELETE /newsletters/:newsletter_id/schedule returns to approved" do
         n = ::MaquinaNewsletters::Newsletter.create!(subject: "X", body: "<h1>Y</h1>")
         n.approve!
