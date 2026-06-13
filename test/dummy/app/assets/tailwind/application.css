@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
-@import "../builds/tailwind/maquina_components_engine.css";
-
-/* Scan the maquina_components gem partials and this engine's own views so
-   every Tailwind utility class used in component markup is emitted. */
-@source "/Users/mariochavez/Development/maquina/maquina_components/app/views";
-@source "../../../../../app/views";
+/* tailwindcss-rails engine support: each engine ships
+   app/assets/tailwind/<engine>/engine.css (which declares its own @source for
+   its templates), and the host opts in by importing the generated bridge. No
+   host-side @source paths to the engine/gem are needed — the engines describe
+   their own sources. */
+@import "../builds/tailwind/maquina_components_engine";
+@import "../builds/tailwind/maquina_newsletters";
 
 /* ==========================================================================
    maquina_components Theme Variables

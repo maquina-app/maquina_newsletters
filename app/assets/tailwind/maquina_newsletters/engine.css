@@ -1,0 +1,11 @@
+/* Tailwind entry point for the MaquinaNewsletters engine (tailwindcss-rails
+   engine support). A host app opts in with:
+
+     @import "../builds/tailwind/maquina_newsletters";
+
+   in its app/assets/tailwind/application.css, and tailwindcss-rails generates
+   the bridge under app/assets/builds/tailwind/. The @source below is relative
+   to THIS file (inside the gem), so the engine's own view templates are scanned
+   for Tailwind classes with no host-side paths. The engine ships no theme — it
+   uses the host's maquina_components theme tokens. */
+@source "../../../views/";
