@@ -12,7 +12,7 @@
 
       <div class="ml-auto">
         <%= dropdown_menu do |menu| %>
-          <% menu.trigger(variant: :ghost, size: :icon) { icon_for :ellipsis, class: "size-4" } %>
+          <% menu.trigger(variant: :ghost, size: :icon, "aria-label": "More actions") { icon_for :ellipsis, class: "size-4" } %>
           <% menu.content(align: :end) do |items| %>
             <% items.item "Send now", href: newsletter_delivery_path(newsletter), method: :post, icon: :mail,
                   data: { turbo_confirm: "Send this newsletter to all recipients now?" } %>
@@ -28,7 +28,7 @@
 
       <div class="ml-auto">
         <%= dropdown_menu do |menu| %>
-          <% menu.trigger(variant: :ghost, size: :icon) { icon_for :ellipsis, class: "size-4" } %>
+          <% menu.trigger(variant: :ghost, size: :icon, "aria-label": "More actions") { icon_for :ellipsis, class: "size-4" } %>
           <% menu.content(align: :end) do |items| %>
             <% items.item "Send now", href: newsletter_delivery_path(newsletter), method: :post, icon: :mail,
                   data: { turbo_confirm: "Send this newsletter to all recipients now?" } %>
@@ -44,7 +44,7 @@
 
       <div class="ml-auto">
         <%= dropdown_menu do |menu| %>
-          <% menu.trigger(variant: :ghost, size: :icon) { icon_for :ellipsis, class: "size-4" } %>
+          <% menu.trigger(variant: :ghost, size: :icon, "aria-label": "More actions") { icon_for :ellipsis, class: "size-4" } %>
           <% menu.content(align: :end) do |items| %>
             <% items.item "Send now", href: newsletter_delivery_path(newsletter), method: :post, icon: :mail,
                   data: { turbo_confirm: "Send this newsletter to all recipients now?" } %>
@@ -58,7 +58,7 @@
 
       <div class="ml-auto">
         <%= dropdown_menu do |menu| %>
-          <% menu.trigger(variant: :ghost, size: :icon) { icon_for :ellipsis, class: "size-4" } %>
+          <% menu.trigger(variant: :ghost, size: :icon, "aria-label": "More actions") { icon_for :ellipsis, class: "size-4" } %>
           <% menu.content(align: :end) do |items| %>
             <% items.item "Delete", href: newsletter_path(newsletter), method: :delete,
                   variant: :destructive, icon: :trash,

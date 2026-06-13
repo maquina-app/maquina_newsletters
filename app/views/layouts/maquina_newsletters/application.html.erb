@@ -50,13 +50,13 @@
       </div>
 
       <% if notice.present? %>
-        <div class="mb-4">
-          <%= render "components/alert" do %><%= notice %><% end %>
+        <div class="mb-4" aria-live="polite">
+          <%= render "components/alert", variant: :success, icon: :check_circle do %><%= notice %><% end %>
         </div>
       <% end %>
       <% if alert.present? %>
-        <div class="mb-4">
-          <%= render "components/alert", variant: :destructive do %><%= alert %><% end %>
+        <div class="mb-4" aria-live="assertive">
+          <%= render "components/alert", variant: :destructive, icon: :circle_alert do %><%= alert %><% end %>
         </div>
       <% end %>
       <%= yield %>

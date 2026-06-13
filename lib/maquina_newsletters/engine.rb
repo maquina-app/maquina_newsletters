@@ -9,7 +9,7 @@ module MaquinaNewsletters
     # inside the engine are not available in the host's view context,
     # causing `undefined method 'maquina_newsletters_newsletters_path'`
     # errors when rendering engine views.
-    initializer "maquina_newsletters.url_helpers" do |app|
+    initializer "maquina_newsletters.url_helpers" do
       # Force the engine routes to load by accessing them once. This
       # registers the helpers in the host's route set.
       MaquinaNewsletters::Engine.routes.url_helpers

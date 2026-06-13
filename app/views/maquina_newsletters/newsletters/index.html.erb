@@ -22,13 +22,13 @@
         as links styled with the gem's button data attributes — not a
         toggle_group, which is a client-side Stimulus selection control with no
         href navigation. The active filter uses the primary variant. %>
-    <div class="mb-4 flex flex-wrap gap-2">
+    <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
       <% filters = [["all", "All", newsletters_path]] +
             MaquinaNewsletters::Newsletter::STATUSES.map { |s| [s, s.humanize, newsletters_path(status: s)] } %>
       <% current = @status || "all" %>
       <% filters.each do |slug, label, href| %>
         <%= link_to label, href,
-              "aria-current": (slug == current ? "true" : nil),
+              "aria-current": (slug == current ? "page" : nil),
               data: { component: "button", variant: (slug == current ? "primary" : "outline"), size: "sm" } %>
       <% end %>
     </div>

@@ -15,7 +15,9 @@
           <%= render "components/badge", variant: status_badge_variant(@newsletter) do %>
             <%= @newsletter.status.humanize %>
           <% end %>
-          <span class="ml-2">Created <%= time_ago_in_words(@newsletter.created_at) %> ago</span>
+          <span class="ml-2">Created
+            <time datetime="<%= @newsletter.created_at.iso8601 %>"
+                  title="<%= l(@newsletter.created_at, format: :short) %>"><%= time_ago_in_words(@newsletter.created_at) %> ago</time></span>
         <% end %>
       </div>
       <% if @newsletter.actionable? %>

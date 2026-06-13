@@ -21,42 +21,13 @@ module MaquinaNewsletters
 
     # Delegate config readers to the singleton configuration.
     # This lets callers write `MaquinaNewsletters.recipient_scope` instead of
-    # `MaquinaNewsletters.configuration.recipient_scope`.
-    def recipient_model
-      configuration.recipient_model
-    end
-
-    def recipient_scope
-      configuration.recipient_scope
-    end
-
-    def recipient_email_attr
-      configuration.recipient_email_attr
-    end
-
-    def recipient_class
-      configuration.recipient_class
-    end
-
-    def recipient_relation
-      configuration.recipient_relation
-    end
-
-    # Controller integration readers (mirror mission_control-jobs).
-    def base_controller_class
-      configuration.base_controller_class
-    end
-
-    def http_basic_auth_enabled
-      configuration.http_basic_auth_enabled
-    end
-
-    def http_basic_auth_user
-      configuration.http_basic_auth_user
-    end
-
-    def http_basic_auth_password
-      configuration.http_basic_auth_password
-    end
+    # `MaquinaNewsletters.configuration.recipient_scope`. Controller integration
+    # readers (base_controller_class, http_basic_auth_*) mirror
+    # mission_control-jobs.
+    delegate :recipient_model, :recipient_scope, :recipient_email_attr,
+      :recipient_class, :recipient_relation,
+      :base_controller_class, :http_basic_auth_enabled,
+      :http_basic_auth_user, :http_basic_auth_password,
+      to: :configuration
   end
 end
