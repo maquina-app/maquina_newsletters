@@ -34,7 +34,7 @@ gem "solid_queue"
 # needs a variant processor + a system image library (libvips by default, or
 # ImageMagick). Without it the representation endpoint 500s. Belongs to the host
 # app in production; here it lets the dummy app display newsletter images.
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
 
 # Preview outbound mail in the browser during dummy-app development instead of
 # actually sending it.
