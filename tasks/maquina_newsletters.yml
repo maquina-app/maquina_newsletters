@@ -8,7 +8,7 @@
 
 spec: specs/maquina_newsletters.html
 date: 2026-06-12
-current_task: T19
+current_task: T24
 total_tasks: 45
 completed_tasks: 18
 
@@ -56,10 +56,10 @@ phases:
     tasks:
       - { id: T18, title: "Define engine routes",                         status: done, completed_at: "2026-06-12", depends_on: [T08] }
       - { id: T19, title: "Implement ApplicationController",              status: pending, depends_on: [T18] }
-      - { id: T20, title: "Implement NewslettersController (CRUD)",       status: pending, depends_on: [T19] }
-      - { id: T21, title: "Add state transition actions",                 status: pending, depends_on: [T20] }
-      - { id: T22, title: "Add test_send action",                         status: pending, depends_on: [T20] }
-      - { id: T23, title: "Create PreviewsController",                    status: pending, depends_on: [T17, T19] }
+      - { id: T20, title: "Implement NewslettersController (CRUD)",       status: done, completed_at: "2026-06-12", depends_on: [T19] }
+      - { id: T21, title: "Add state transition actions",                 status: done, completed_at: "2026-06-12", depends_on: [T20] }
+      - { id: T22, title: "Add test_send action",                         status: done, completed_at: "2026-06-12", depends_on: [T20] }
+      - { id: T23, title: "Create PreviewsController",                    status: done, completed_at: "2026-06-12", depends_on: [T17, T19] }
 
   - id: 5
     name: "UI Views (Hotwire + maquina_components)"
