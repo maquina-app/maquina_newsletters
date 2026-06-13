@@ -29,7 +29,7 @@
 
   <fieldset class="space-y-1.5">
     <legend class="text-sm font-medium leading-none">Schedule <span class="font-normal text-muted-foreground">(optional)</span></legend>
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
       <div data-form-part="group">
         <%= f.label :scheduled_on, "Date", data: { component: "label" } %>
         <%= render "components/date_picker",
