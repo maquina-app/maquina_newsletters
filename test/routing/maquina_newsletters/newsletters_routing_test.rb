@@ -71,10 +71,15 @@ module MaquinaNewsletters
     end
 
     test "recognizes GET /newsletters/preview" do
-      assert_recognizes(
-        { controller: "maquina_newsletters/newsletters", action: "preview" },
-        eng("/newsletters/preview")
+      # The preview route is non-standard (collection with literal
+      # "preview" segment, not an :id). Use the engine's recognize_path
+      # directly to avoid the host app's routes matching it as
+      # newsletters#show with id="preview".
+      recognized = MaquinaNewsletters::Engine.routes.recognize_path(
+        eng("/newsletters/preview"), method: :get
       )
+      assert_equal "maquina_newsletters/previews", recognized["controller"]
+      assert_equal "show", recognized["action"]
     end
 
     test "recognizes engine root" do
