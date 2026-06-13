@@ -29,9 +29,34 @@ module MaquinaNewsletters
     def mark_sent!;     update!(status: "sent", sent_at: Time.current); end
     def mark_failed!;   update!(status: "failed"); end
 
+    # Enqueues the first batch of this newsletter's send. A single path serves
+    # both immediate sends and future-scheduled sends, and both batch_size 0 and
+    # >0: SendBatchJob (batch 0) owns the scheduled → sending transition and
+    # recipients_count (Sidecar A1/A3/A4). There is no MarkSentIfCompleteJob.
+    def enqueue_send
+      SendBatchJob
+        .set(wait_until: scheduled_at || Time.current)
+        .perform_later(id, 0)
+    end
+
+    # Returns the slice of +recipients+ that belongs to the batch at +index+.
+    # batch_size 0 (Sidecar A4) means a single batch of everyone.
+    def recipient_batch(recipients, index)
+      slice_size = batch_size.zero? ? recipients.size : batch_size
+      return [] if slice_size.zero?
+
+      recipients.each_slice(slice_size).to_a[index] || []
+    end
+
     # Returns the array of email addresses this newsletter would be sent to:
     # queries configured recipient model + scope, plucks the email attribute,
-    # subtracts the exclusion list. Output is downcased and deduped.
+    # subtracts the exclusion list. Output is downcased, deduped, and sorted.
+    #
+    # The result is sorted (Sidecar C1) to give a STABLE order. SendBatchJob
+    # re-queries this list at the start of each batch (spec §6) and slices it
+    # by index; without a deterministic order, recipients could shift between
+    # day-apart batches and be double-sent or skipped. Sorting in Ruby (not
+    # via SQL ORDER BY) keeps the order stable across DB adapters.
     def resolved_recipients
       model_class = MaquinaNewsletters.recipient_class
       scope_name  = MaquinaNewsletters.recipient_scope
@@ -40,7 +65,7 @@ module MaquinaNewsletters
       pool = model_class.public_send(scope_name).pluck(attr_name)
       excluded = MaquinaNewsletters::ExcludedEmail.pluck(:email)
 
-      (pool.compact.map(&:downcase) - excluded.map(&:downcase)).uniq
+      (pool.compact.map(&:downcase) - excluded.map(&:downcase)).uniq.sort
     end
   end
 end
