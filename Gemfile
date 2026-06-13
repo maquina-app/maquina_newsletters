@@ -18,6 +18,13 @@ gem "turbo-rails"
 gem "stimulus-rails"
 gem "maquina-components", "~> 0.4"
 
+# Rich-text editor for the newsletter body. Lexxy (Basecamp's Lexical-based
+# Action Text editor) is the default editor from engine v1.5; it auto-registers
+# as `config.action_text.editor = :lexxy` on Rails 8.1+. Like the rest of this
+# block it's a HOST concern, not a gemspec dependency — a host on v1.0 can stay
+# on Trix instead. (Currently an early beta, hence the exact pin.)
+gem "lexxy", "0.9.5.beta"
+
 # Background job backend for the dummy app so scheduled sends (ActiveJob
 # wait_until jobs) actually run in development. A host app picks its own adapter.
 gem "solid_queue"

@@ -33,9 +33,17 @@
         <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
       <% rescue StandardError %>
       <% end %>
-      <%# Trix toolbar/editor styles for the ActionText body field. %>
+      <%# Editor styles for the Action Text body field. The engine supports
+          either editor; each tag is guarded so only the one whose gem the host
+          installs actually loads. Both load AFTER the Tailwind build so their
+          (low-specificity) rules win over Tailwind's preflight reset. Trix →
+          engine v1.0; Lexxy → engine v1.5 (host picks via config.action_text.editor). %>
       <% begin %>
         <%= stylesheet_link_tag "trix", "data-turbo-track": "reload" %>
+      <% rescue StandardError %>
+      <% end %>
+      <% begin %>
+        <%= stylesheet_link_tag "lexxy", "data-turbo-track": "reload" %>
       <% rescue StandardError %>
       <% end %>
     <% end %>

@@ -37,10 +37,17 @@
   }
 }
 
-/* Style the Trix body editor to match the maquina_components inputs and give it
-   a comfortable authoring height for newsletters with images and rich content.
-   Scoped under .newsletter-editor so it outranks trix.css's own `trix-editor`
-   rule, which loads after this build and otherwise wins on equal specificity. */
+/* Body editor styling. The engine is editor-agnostic and supports BOTH Trix
+   (engine v1.0) and Lexxy (engine v1.5); the host picks via
+   config.action_text.editor. Each block below is scoped to its editor's custom
+   element (`trix-editor` vs `lexxy-editor`), so the rules for one editor can
+   never affect the other — only the element the active editor renders exists in
+   the DOM. The rendered output (.newsletter-prose, further down) is shared by
+   both, since both store the same canonical Action Text HTML. */
+
+/* --- Trix (engine v1.0) --- match the maquina_components inputs and give it a
+   comfortable authoring height. Scoped under .newsletter-editor so it outranks
+   trix.css's own `trix-editor` rule, which loads after this build. */
 .newsletter-editor trix-editor {
   min-height: 24rem;
   /* Cap the height and scroll the content instead of growing unbounded as the
@@ -60,6 +67,25 @@
   box-shadow:
     var(--shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.05)),
     0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+
+/* --- Lexxy (engine v1.5) --- Lexxy ships its own chrome (border/radius/canvas)
+   driven by `--lexxy-*` custom properties, which is the intended theming hook.
+   Rather than override its layout, retint those variables to the host's
+   maquina_components theme tokens so the editor tracks the active theme, give it
+   a taller authoring area, and add the focus ring used elsewhere in the form.
+   `:where(lexxy-editor)` is 0-specificity, so these scoped rules win cleanly. */
+.newsletter-editor lexxy-editor {
+  --lexxy-color-canvas: var(--background);
+  --lexxy-color-ink: var(--foreground);
+  --lexxy-color-ink-medium: var(--muted-foreground);
+  --lexxy-color-ink-lighter: var(--input);
+  --lexxy-color-accent-dark: var(--ring);
+  --lexxy-editor-rows: 16lh;
+}
+.newsletter-editor lexxy-editor:focus-within {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
 }
 
 /* Content typography shared by the inline email preview (.newsletter-prose, the

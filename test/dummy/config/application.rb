@@ -30,6 +30,11 @@ module Dummy
     # in config/environments, which are processed later.
     #
     config.time_zone = "Mexico City"
+
+    # Use Lexxy as the Action Text editor (Rails 8.1 editor adapter). Installing
+    # the lexxy gem already defaults this to :lexxy; setting it explicitly makes
+    # the choice intentional. A host could set :trix here to keep Trix instead.
+    config.action_text.editor = :lexxy
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

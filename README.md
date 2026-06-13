@@ -1,7 +1,8 @@
 # MaquinaNewsletters
 
 A mountable Rails 8 engine for drafting, approving, scheduling, and batch-sending
-HTML newsletters (ActionText + Trix) from a host app's backstage area.
+HTML newsletters (Action Text, with your choice of the Trix or Lexxy editor) from
+a host app's backstage area.
 
 ## Installation
 
@@ -35,6 +36,43 @@ image attachments, so the host app must have both set up (the installer runs
 bin/rails active_storage:install
 bin/rails action_text:install
 ```
+
+**Rich-text editor (Trix or Lexxy).** The body editor is the host's choice —
+the engine is editor-agnostic and ships scoped CSS for both. Pick with Rails 8.1's
+`config.action_text.editor`:
+
+- **Trix** (Rails default) — used by engine **v1.0**. Nothing extra to install;
+  `action_text:install` wires it up.
+- **[Lexxy](https://github.com/basecamp/lexxy)** (Lexical-based) — the default
+  demonstrated by engine **v1.5**. Add the gem and its JS/CSS to the host:
+
+  ```ruby
+  # Gemfile
+  gem "lexxy"
+  ```
+
+  ```ruby
+  # config/importmap.rb
+  pin "lexxy", to: "lexxy.js"
+  pin "@rails/activestorage", to: "activestorage.esm.js"
+  ```
+
+  ```js
+  // app/javascript/application.js
+  import * as ActiveStorage from "@rails/activestorage"
+  import "lexxy"
+  ActiveStorage.start()
+  ```
+
+  ```erb
+  <%# in your layout — load AFTER your CSS build so Lexxy's styles win %>
+  <%= stylesheet_link_tag "lexxy" %>
+  ```
+
+  Installing the gem already sets `config.action_text.editor = :lexxy` on Rails 8.1;
+  set it to `:trix` to keep Trix while Lexxy is installed. Both editors store the
+  same canonical Action Text HTML, so existing newsletters render unchanged when
+  you switch.
 
 **Image processing.** Images embedded in a newsletter are rendered through
 `blob.representation(...)`, which resizes a variant. This requires the
@@ -133,7 +171,7 @@ step** rather than something you set while composing.
 ### Lifecycle
 
 1. **Draft** — *New / Edit* is content only: a **subject** and the **body**
-   (ActionText + Trix, with image attachments). Saving creates a draft; no send
+   (Action Text — Trix or Lexxy — with image attachments). Saving creates a draft; no send
    time is set yet.
 2. **Approved** — approve a draft when it's ready to go out.
 3. **Scheduled** — on an approved issue's page you choose **when and how** it
