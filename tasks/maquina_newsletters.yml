@@ -8,9 +8,9 @@
 
 spec: specs/maquina_newsletters.html
 date: 2026-06-12
-current_task: T17
+current_task: T18
 total_tasks: 45
-completed_tasks: 16
+completed_tasks: 17
 
 phases:
   - id: 0
@@ -48,7 +48,7 @@ phases:
     tasks:
       - { id: T15, title: "Implement the engine's ApplicationMailer",     status: done, completed_at: "2026-06-12", depends_on: [T08] }
       - { id: T16, title: "Implement NewsletterMailer",                   status: done, completed_at: "2026-06-12", depends_on: [T15] }
-      - { id: T17, title: "Create the mailer views (HTML + text)",        status: pending, depends_on: [T16] }
+      - { id: T17, title: "Create the mailer views (HTML + text)",        status: done, completed_at: "2026-06-12", depends_on: [T16] }
 
   - id: 4
     name: "Routes, Auth & Controllers"

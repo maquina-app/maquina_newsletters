@@ -41,5 +41,11 @@ module MaquinaNewsletters
       # No HTML tags in the text version
       assert_no_match(/<h1>/, mail.text_part.body.to_s)
     end
+
+    test "image constraints are present in the html part" do
+      mail = NewsletterMailer.issue(@newsletter, "test@example.com").message
+      assert_match "max-width: 100%", mail.html_part.body.to_s
+      assert_match "!important", mail.html_part.body.to_s
+    end
   end
 end

@@ -1,1 +1,14 @@
-<%= @newsletter.body %>
+<%# Image constraints for email clients. !important is needed for Outlook. %>
+<%# Scoped to .mn-body to avoid affecting any host app styles.            %>
+<style>
+  .mn-body img {
+    max-width: 100% !important;
+    height: auto !important;
+    display: block;
+    border-radius: 4px;
+  }
+</style>
+
+<div class="mn-body">
+  <%= @newsletter.body %>
+</div>
