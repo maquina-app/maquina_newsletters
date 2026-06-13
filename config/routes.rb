@@ -1,19 +1,16 @@
 # frozen_string_literal: true
 
 MaquinaNewsletters::Engine.routes.draw do
-  # Preview route: must be declared BEFORE `resources :newsletters` because
-  # the `show` action uses `:id` which would otherwise match the literal
-  # "preview" string and shadow this route.
-  get "newsletters/preview", to: "previews#show", as: :preview_newsletter
-
   resources :newsletters do
-    member do
-      post  :test_send
-      patch :approve
-      patch :schedule
-      patch :unschedule
-      patch :back_to_draft
-      patch :send_now
+    # State transitions modeled as nested resources (CRUD, no custom actions).
+    # `scope module: :newsletters` namespaces the CONTROLLER only — it adds no
+    # path segment, so paths stay /newsletters/:newsletter_id/<resource>.
+    scope module: :newsletters do
+      resource :approval,      only: %i[create destroy]   # POST=approve, DELETE=back_to_draft
+      resource :schedule,      only: %i[create destroy]   # POST=schedule, DELETE=unschedule
+      resource :delivery,      only: %i[create]           # POST=send now
+      resource :test_delivery, only: %i[create]           # POST=send a test email
+      resource :preview,       only: %i[show]             # GET=preview iframe body
     end
   end
 

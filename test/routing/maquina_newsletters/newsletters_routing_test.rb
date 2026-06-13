@@ -6,8 +6,7 @@ module MaquinaNewsletters
   class NewslettersRoutingTest < ActionDispatch::IntegrationTest
     # The engine is mounted at /backstage/newsletters in the dummy app.
     # We test route recognition (path → controller#action) which works
-    # with mounted engines. For generation, we verify against the
-    # Engine's own LazyRouteSet directly.
+    # with mounted engines.
     MOUNT_PREFIX = "/backstage/newsletters"
 
     def eng(path)
@@ -28,58 +27,53 @@ module MaquinaNewsletters
       )
     end
 
-    test "recognizes POST /newsletters/:id/test_send" do
+    test "recognizes POST /newsletters/:newsletter_id/approval" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters", action: "test_send", id: "1" },
-        { path: eng("/newsletters/1/test_send"), method: :post }
+        { controller: "maquina_newsletters/newsletters/approvals", action: "create", newsletter_id: "1" },
+        { path: eng("/newsletters/1/approval"), method: :post }
       )
     end
 
-    test "recognizes PATCH /newsletters/:id/approve" do
+    test "recognizes DELETE /newsletters/:newsletter_id/approval" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters", action: "approve", id: "1" },
-        { path: eng("/newsletters/1/approve"), method: :patch }
+        { controller: "maquina_newsletters/newsletters/approvals", action: "destroy", newsletter_id: "1" },
+        { path: eng("/newsletters/1/approval"), method: :delete }
       )
     end
 
-    test "recognizes PATCH /newsletters/:id/schedule" do
+    test "recognizes POST /newsletters/:newsletter_id/schedule" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters", action: "schedule", id: "1" },
-        { path: eng("/newsletters/1/schedule"), method: :patch }
+        { controller: "maquina_newsletters/newsletters/schedules", action: "create", newsletter_id: "1" },
+        { path: eng("/newsletters/1/schedule"), method: :post }
       )
     end
 
-    test "recognizes PATCH /newsletters/:id/unschedule" do
+    test "recognizes DELETE /newsletters/:newsletter_id/schedule" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters", action: "unschedule", id: "1" },
-        { path: eng("/newsletters/1/unschedule"), method: :patch }
+        { controller: "maquina_newsletters/newsletters/schedules", action: "destroy", newsletter_id: "1" },
+        { path: eng("/newsletters/1/schedule"), method: :delete }
       )
     end
 
-    test "recognizes PATCH /newsletters/:id/back_to_draft" do
+    test "recognizes POST /newsletters/:newsletter_id/delivery" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters", action: "back_to_draft", id: "1" },
-        { path: eng("/newsletters/1/back_to_draft"), method: :patch }
+        { controller: "maquina_newsletters/newsletters/deliveries", action: "create", newsletter_id: "1" },
+        { path: eng("/newsletters/1/delivery"), method: :post }
       )
     end
 
-    test "recognizes PATCH /newsletters/:id/send_now" do
+    test "recognizes POST /newsletters/:newsletter_id/test_delivery" do
       assert_recognizes(
-        { controller: "maquina_newsletters/newsletters", action: "send_now", id: "1" },
-        { path: eng("/newsletters/1/send_now"), method: :patch }
+        { controller: "maquina_newsletters/newsletters/test_deliveries", action: "create", newsletter_id: "1" },
+        { path: eng("/newsletters/1/test_delivery"), method: :post }
       )
     end
 
-    test "recognizes GET /newsletters/preview" do
-      # The preview route is non-standard (collection with literal
-      # "preview" segment, not an :id). Use the engine's recognize_path
-      # directly to avoid the host app's routes matching it as
-      # newsletters#show with id="preview".
-      recognized = MaquinaNewsletters::Engine.routes.recognize_path(
-        eng("/newsletters/preview"), method: :get
+    test "recognizes GET /newsletters/:newsletter_id/preview" do
+      assert_recognizes(
+        { controller: "maquina_newsletters/newsletters/previews", action: "show", newsletter_id: "1" },
+        eng("/newsletters/1/preview")
       )
-      assert_equal "maquina_newsletters/previews", recognized["controller"]
-      assert_equal "show", recognized["action"]
     end
 
     test "recognizes engine root" do
