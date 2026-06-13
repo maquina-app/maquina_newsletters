@@ -62,9 +62,14 @@
     0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
 }
 
-/* Inline email-preview typography. The show page renders the ActionText body
-   directly (no iframe), so it needs basic readable styling and the image
-   constraint that previously lived in the mailer template. Uses the host's
+/* Content typography shared by the inline email preview (.newsletter-prose, the
+   show page renders the ActionText body directly — no iframe) AND the Trix body
+   editor (.newsletter-editor trix-editor). Scoping both means the editor is
+   WYSIWYG: lists, links, headings, and quotes look the same while authoring as
+   they will in the delivered email. This is also what RESTORES list bullets and
+   link styling inside Trix — Tailwind's preflight resets `ul/ol` (list-style:
+   none) and `a` (color/decoration: inherit), and those resets win inside the
+   editor until these higher-specificity rules override them. Uses the host's
    maquina_components theme tokens so it tracks the active theme. */
 .newsletter-prose {
   color: var(--foreground);
@@ -78,25 +83,33 @@
 }
 .newsletter-prose h1,
 .newsletter-prose h2,
-.newsletter-prose h3 {
+.newsletter-prose h3,
+.newsletter-editor trix-editor h1,
+.newsletter-editor trix-editor h2,
+.newsletter-editor trix-editor h3 {
   font-weight: 600;
   margin: 1em 0 0.5em;
   line-height: 1.25;
 }
-.newsletter-prose p {
+.newsletter-prose p,
+.newsletter-editor trix-editor p {
   margin: 0.75em 0;
 }
-.newsletter-prose a {
+.newsletter-prose a,
+.newsletter-editor trix-editor a {
   color: var(--primary);
   text-decoration: underline;
 }
 .newsletter-prose ul,
-.newsletter-prose ol {
+.newsletter-prose ol,
+.newsletter-editor trix-editor ul,
+.newsletter-editor trix-editor ol {
   margin: 0.75em 0;
   padding-left: 1.5em;
   list-style: revert;
 }
-.newsletter-prose blockquote {
+.newsletter-prose blockquote,
+.newsletter-editor trix-editor blockquote {
   border-left: 3px solid var(--border);
   padding-left: 1em;
   margin: 0.75em 0;
