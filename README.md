@@ -83,8 +83,13 @@ returns **500** and images won't display.
 
 ```ruby
 # Gemfile
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
+gem "ruby-vips" # the processor; or: gem "mini_magick"
 ```
+
+Since `image_processing` 2.0, `ruby-vips`/`mini_magick` are **soft**
+dependencies — declare your processor gem explicitly (it's no longer pulled in
+transitively).
 
 ```bash
 # macOS
