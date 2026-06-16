@@ -34,7 +34,12 @@ gem "solid_queue"
 # needs a variant processor + a system image library (libvips by default, or
 # ImageMagick). Without it the representation endpoint 500s. Belongs to the host
 # app in production; here it lets the dummy app display newsletter images.
-gem "image_processing", "~> 1.2"
+# image_processing 2.0 made ruby-vips/mini_magick soft dependencies, so the
+# processor must be declared explicitly. require: false keeps it lazy-loaded
+# (FFI binds libvips only when a variant is processed) so boot — and CI without
+# the libvips system lib — stays green.
+gem "image_processing", "~> 2.0"
+gem "ruby-vips", require: false
 
 # Preview outbound mail in the browser during dummy-app development instead of
 # actually sending it.
