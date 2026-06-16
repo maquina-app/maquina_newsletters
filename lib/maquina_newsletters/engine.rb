@@ -15,14 +15,11 @@ module MaquinaNewsletters
       MaquinaNewsletters::Engine.routes.url_helpers
     end
 
-    # NOTE: No manual migration registration is needed. A mounted Rails engine
-    # is automatically included in `Rails.application.migration_railties`, so the
-    # host app's `db:migrate` (and the dummy app's, when run from the engine
-    # root) already discovers the engine's db/migrate/ directory. Re-appending it
-    # to `app.config.paths["db/migrate"]` registers the path twice and triggers
-    # `ActiveRecord::DuplicateMigrationNameError`. Host apps that prefer to copy
-    # the migrations into their own db/migrate/ can run
-    # `bin/rails railties:install:migrations`.
+    # NOTE: Do NOT manually register the engine's migrations path. Host apps
+    # install the engine's migrations into their own db/migrate/ by running
+    # `bin/rails railties:install:migrations`, then run `db:migrate`. Re-appending
+    # db/migrate/ to `app.config.paths["db/migrate"]` registers the path twice and
+    # triggers `ActiveRecord::DuplicateMigrationNameError`.
     #
     # The engine's app/* directories (controllers, mailers, models, jobs) are
     # already autoloaded and eager-loaded by Rails::Engine by default, so no

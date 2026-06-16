@@ -16,7 +16,7 @@ Before considering work done, run it past the relevant agent to enforce house st
 
 ## Gotchas
 
-- **Engine migrations auto-register — do NOT add an append-migrations initializer** — A mounted engine is already in `migration_railties`, so `db:migrate` finds `db/migrate/`. Adding the initializer registers it twice → `ActiveRecord::DuplicateMigrationNameError`. Hosts copy via `bin/rails railties:install:migrations`. // T09
+- **Hosts install engine migrations via the rake task — do NOT add an append-migrations initializer** — Hosts copy the migrations into their own `db/migrate/` with `bin/rails railties:install:migrations`, then run `db:migrate`. Adding an initializer that re-appends `db/migrate/` to the paths registers it twice → `ActiveRecord::DuplicateMigrationNameError`. // T09
 - **Don't manually require engine lib** — `gemspec` in the root Gemfile means `Bundler.require` loads it on dummy boot; `test_helper.rb` only needs `require_relative "dummy/config/environment"`. No absolute-path or `Dir.glob` requires. // T06
 - **Don't give the dummy its own bundle** — No `test/dummy/{Gemfile,Gemfile.lock,.bundle,vendor/}`; a separate dummy bundle can pin/shadow a different Rails. // T09
 - **Controller/integration tests need `@routes = Engine.routes`** in setup — route helpers resolve against the dummy by default. // T05
