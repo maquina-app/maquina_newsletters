@@ -110,6 +110,35 @@ config.action_mailer.default_url_options = { host: "newsletters.example.com" }
 On the web (the in-app preview) the engine uses the current request's host
 automatically; in emails it uses this `default_url_options` host.
 
+**Tailwind CSS (required for the engine's UI).** Theming comes from the host's
+[`maquina_components`](https://github.com/maquina-app/maquina_components) — the
+engine vendors no theme of its own — and the engine ships its own scoped styles
+following the [`tailwindcss-rails`](https://github.com/rails/tailwindcss-rails)
+**engines** convention: a stylesheet at
+`app/assets/tailwind/maquina_newsletters/engine.css` that declares its own
+`@source` paths.
+
+By design, `tailwindcss-rails` imports **no** engine CSS automatically — the host
+must opt in. The installer can't (and shouldn't) write this for you, so add the
+import yourself:
+
+```css
+/* app/assets/tailwind/application.css */
+@import "tailwindcss";
+@import "../builds/tailwind/maquina_newsletters";
+```
+
+Then build. The build step generates the per-engine entry point
+(`app/assets/builds/tailwind/maquina_newsletters.css`) and compiles it in:
+
+```bash
+bin/rails tailwindcss:build   # tailwindcss:watch in development
+```
+
+The generated `app/assets/builds/*` entry points embed machine-absolute paths, so
+keep that directory **out of version control** (gitignore it) and rebuild on each
+machine. Without this import the engine's pages render unstyled.
+
 ## Configuration
 
 Configure the engine in an initializer:
