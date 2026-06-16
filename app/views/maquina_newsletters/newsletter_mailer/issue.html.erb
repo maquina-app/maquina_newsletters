@@ -7,6 +7,24 @@
     display: block;
     border-radius: 4px;
   }
+  <%# Table borders. Concrete colors (not theme vars) since the email has no %>
+  <%# theme CSS; mirrors .newsletter-prose table rules in engine.css so the    %>
+  <%# show-page preview matches the delivered email.                          %>
+  .mn-body table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0;
+  }
+  .mn-body th,
+  .mn-body td {
+    border: 1px solid #e5e7eb;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .mn-body th {
+    background-color: #f3f4f6;
+    font-weight: 600;
+  }
 </style>
 
 <div class="mn-body">

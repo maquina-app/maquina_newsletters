@@ -1,4 +1,5 @@
 <% content_for :title, t("maquina_newsletters.newsletters.edit.title") %>
+<% content_for :main_class, "newsletter-compose" %>
 <% content_for :breadcrumbs do %>
   <%= breadcrumbs({ t("maquina_newsletters.title") => newsletters_path, @newsletter.subject => newsletter_path(@newsletter) }, t("maquina_newsletters.newsletters.edit.breadcrumb")) %>
 <% end %>
