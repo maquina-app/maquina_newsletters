@@ -45,6 +45,63 @@
    the DOM. The rendered output (.newsletter-prose, further down) is shared by
    both, since both store the same canonical Action Text HTML. */
 
+/* Compose pages (new/edit) only: the form grows to the full viewport height and
+   the body editor takes all the remaining space, scrolling its content internally
+   instead of growing the page. Scoped to .newsletter-compose, which only the
+   new/edit views set (via content_for :main_class), so index/show are untouched.
+   Every link in the chain needs `min-height: 0` — flex items default to
+   `min-height: auto` (won't shrink below content), which would push the overflow
+   onto the page instead of the editor. The parent selector (main.newsletter-compose)
+   also raises specificity over the gem's card/form rules so these overrides win. */
+main.newsletter-compose {
+  display: flex;
+  flex-direction: column;
+  /* Height (not min-height) is load-bearing: it BOUNDS the chain to the viewport
+     so the body editor scrolls its content internally. With min-height, <main>
+     grows past the viewport on long content, the flex:1 editor grows with it, and
+     overflow-y never engages (the page scrolls instead). When the editor's
+     min-height floor can't fit a short viewport, the chain overflows this fixed
+     height and the page scrolls — which is what we want on small screens. */
+  height: 100vh; /* fallback for browsers without dvh */
+  height: 100dvh;
+}
+main.newsletter-compose [data-component="card"] {
+  flex: 1;
+  min-height: 0;
+}
+main.newsletter-compose [data-card-part="content"] {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* The form is `display: grid` by default (maquina_components form.css); switch it
+   to a flex column on compose pages so a single child (the body group) can grow.
+   Preserve the grid's `gap-6` spacing as the flex gap. */
+main.newsletter-compose [data-component="form"] {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  flex: 1;
+  min-height: 0;
+}
+/* Only the body group grows; the subject group and the actions row keep their
+   natural height. :has() targets the body group without extra markup. */
+main.newsletter-compose [data-form-part="group"]:has(.newsletter-editor) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* The wrapper fills the body group and holds the min-height floor so the editor
+   never crushes on a short viewport (shared by both editors). */
+main.newsletter-compose .newsletter-editor {
+  flex: 1;
+  min-height: 20rem;
+  display: flex;
+  flex-direction: column;
+}
+
 /* --- Trix (engine v1.0) --- match the maquina_components inputs and give it a
    comfortable authoring height. Scoped under .newsletter-editor so it outranks
    trix.css's own `trix-editor` rule, which loads after this build. */
@@ -68,6 +125,15 @@
     var(--shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.05)),
     0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
 }
+/* On compose pages the editor fills the flex parent and scrolls, instead of the
+   fixed 24/32rem box above. The <trix-toolbar> is a sibling inside
+   .newsletter-editor and keeps its natural height. */
+main.newsletter-compose .newsletter-editor trix-editor {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
 
 /* --- Lexxy (engine v1.5) --- Lexxy ships its own chrome (border/radius/canvas)
    driven by `--lexxy-*` custom properties, which is the intended theming hook.
@@ -81,11 +147,29 @@
   --lexxy-color-ink-medium: var(--muted-foreground);
   --lexxy-color-ink-lighter: var(--input);
   --lexxy-color-accent-dark: var(--ring);
-  --lexxy-editor-rows: 16lh;
 }
 .newsletter-editor lexxy-editor:focus-within {
   border-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+/* On compose pages the host fills the flex parent (replacing the rows-based
+   auto-grow) and its editable region scrolls. Lexxy uses no shadow DOM, so we can
+   reach `.lexxy-editor__content` directly. The host keeps its default
+   `overflow: visible` so toolbar dropdowns and the @-prompt menu can escape; only
+   the content region scrolls. The toolbar stays fixed height. */
+main.newsletter-compose .newsletter-editor lexxy-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+main.newsletter-compose .newsletter-editor lexxy-toolbar {
+  flex: 0 0 auto;
+}
+main.newsletter-compose .newsletter-editor .lexxy-editor__content {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
 }
 
 /* Content typography shared by the inline email preview (.newsletter-prose, the
@@ -107,15 +191,47 @@
   display: block;
   border-radius: 4px;
 }
-.newsletter-prose h1,
-.newsletter-prose h2,
-.newsletter-prose h3,
-.newsletter-editor trix-editor h1,
-.newsletter-editor trix-editor h2,
-.newsletter-editor trix-editor h3 {
+/* Headings h1–h6. Lexxy emits the full range (the body uses h1/h2/h4), and
+   Tailwind's preflight flattens every heading to inherited size/weight, so
+   without an explicit scale they all read as plain body text. Cover all six
+   levels in both the rendered output (.newsletter-prose) and the Trix editor.
+   The rendered body is wrapped in `.trix-content`, and trix.css's
+   `.trix-content h1` (font-size: 1.2em) loads AFTER this build at equal
+   specificity — which would shrink h1 below h2. The doubled `.newsletter-prose`
+   class raises specificity so our scale wins regardless of the trix-content
+   wrapper (no effect on the editor selectors, where Lexxy styles its own). */
+.newsletter-prose.newsletter-prose :is(h1, h2, h3, h4, h5, h6),
+.newsletter-editor trix-editor :is(h1, h2, h3, h4, h5, h6) {
   font-weight: 600;
   margin: 1em 0 0.5em;
   line-height: 1.25;
+}
+.newsletter-prose.newsletter-prose h1,
+.newsletter-editor trix-editor h1 {
+  font-size: 1.875em;
+}
+.newsletter-prose.newsletter-prose h2,
+.newsletter-editor trix-editor h2 {
+  font-size: 1.5em;
+}
+.newsletter-prose.newsletter-prose h3,
+.newsletter-editor trix-editor h3 {
+  font-size: 1.25em;
+}
+.newsletter-prose.newsletter-prose h4,
+.newsletter-editor trix-editor h4 {
+  font-size: 1.125em;
+}
+.newsletter-prose.newsletter-prose h5,
+.newsletter-editor trix-editor h5 {
+  font-size: 1em;
+}
+.newsletter-prose.newsletter-prose h6,
+.newsletter-editor trix-editor h6 {
+  font-size: 0.875em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted-foreground);
 }
 .newsletter-prose p,
 .newsletter-editor trix-editor p {
@@ -140,4 +256,29 @@
   padding-left: 1em;
   margin: 0.75em 0;
   color: var(--muted-foreground);
+}
+/* Tables. The Lexxy editor styles its own tables (lexxy-content.css), but the
+   rendered output (.newsletter-prose: show-page email preview) and the Trix
+   editor have none — and Tailwind's preflight resets table borders to 0, so
+   tables render borderless. Restore borders/padding/header fill from the theme
+   tokens. The real email mirrors this in the mailer's .mn-body <style> block
+   (issue.html.erb) with concrete colors, since theme vars don't resolve there. */
+.newsletter-prose table,
+.newsletter-editor trix-editor table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.75em 0;
+}
+.newsletter-prose th,
+.newsletter-prose td,
+.newsletter-editor trix-editor th,
+.newsletter-editor trix-editor td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+.newsletter-prose th,
+.newsletter-editor trix-editor th {
+  background-color: var(--muted);
+  font-weight: 600;
 }
