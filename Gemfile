@@ -16,7 +16,7 @@ gem "tailwindcss-rails"
 gem "importmap-rails"
 gem "turbo-rails"
 gem "stimulus-rails"
-gem "maquina-components", "~> 0.4"
+gem "maquina-components", "~> 0.7"
 
 # Rich-text editor for the newsletter body. Lexxy (Basecamp's Lexical-based
 # Action Text editor) is the default editor from engine v1.5; it auto-registers
