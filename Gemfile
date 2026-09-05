@@ -38,7 +38,7 @@ gem "solid_queue"
 # processor must be declared explicitly. require: false keeps it lazy-loaded
 # (FFI binds libvips only when a variant is processed) so boot — and CI without
 # the libvips system lib — stays green.
-gem "image_processing", "~> 2.0"
+gem "image_processing", "~> 2.1"
 gem "ruby-vips", require: false
 
 # Preview outbound mail in the browser during dummy-app development instead of
